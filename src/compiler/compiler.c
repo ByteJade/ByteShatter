@@ -14,6 +14,7 @@ compiler_t* compiler_init(void) {
     compiler_t* compiler = (compiler_t*)malloc(sizeof(compiler_t));
     logger_assert(compiler == NULL);
 
+    compiler->cache = NULL;
     compiler->sizes = (uint8_t*)vector_init(sizeof(uint8_t), CAP_BIG);
     compiler->buffer = (X86_64*)vector_init(sizeof(X86_64), CAP_BIG);
     compiler->blocks = (block_t*)vector_init(sizeof(block_t), CAP_MIN);

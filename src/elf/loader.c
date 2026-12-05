@@ -187,14 +187,15 @@ void elf_fini(Elf* elf) {
     size_t fini_arraysz = elf_tag_get(elf->dyntag, DT_FINI_ARRAYSZ, NULL);
     
     if (fini) {
-        logger_log("Jump to fini");
+        logger_log("Jump to fini %p", fini);
         execute(fini);
     }
     if (fini_array) {
         size_t count = fini_arraysz / sizeof(Elf64_Addr);
         for (size_t i = 0; i < count; i++) {
-            logger_log("Jump to fini_array[%i]", i);
-            execute(normalize_address((size_t)fini_array[i], elf->base));
+            void* address = normalize_address((size_t)fini_array[i], elf->base);
+            logger_log("Jump to fini_array[%i] %p", i, address);
+            execute(address);
         }
     }
     if (elf) {
@@ -216,14 +217,15 @@ void elf_load(Elf* elf) {
     void** init_array = (void**)elf_tag_get(elf->dyntag, DT_INIT_ARRAY, elf->base);
     size_t init_arraysz = elf_tag_get(elf->dyntag, DT_INIT_ARRAYSZ, NULL);
     if (init) {
-        logger_log("Jump to init");
+        logger_log("Jump to init%p", init);
         execute(init);
     }
     if (init_array) {
         size_t count = init_arraysz / sizeof(Elf64_Addr);
         for (size_t i = 0; i < count; i++) {
-            logger_log("Jump to init_array[%i]", i);
-            execute(normalize_address((size_t)init_array[i], elf->base));
+            void* address = normalize_address((size_t)init_array[i], elf->base);
+            logger_log("Jump to init_array[%i] %p", i, address);
+            execute(address);
         }
     }
 }
