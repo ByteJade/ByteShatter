@@ -323,9 +323,9 @@ void emit_entry(struct compiler_t* compiler) {
     }
     if (compiler->flags&NEED_ENTRY) {
         if (compiler->flags&NEED_SAVE) { // save used registers
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (31<<5) | (25<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (31<<5) | (27<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (31<<5) | (29<<10));
+            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (TSP<<5) | (25<<10));
+            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (TSP<<5) | (27<<10));
+            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (TSP<<5) | (29<<10));
         }
         X86_64* n = next(compiler);
         if (n->type == PUSH) {
