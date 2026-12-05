@@ -46,11 +46,11 @@ void launch(void* address) {
         void* stack = stack_get_top();
         asm volatile (
         #ifdef __aarch64__
-            "mov x0, #0\n"
+            "mov x2, #0\n"
             "mov sp, %0\n"
             "br %1\n"
             : : "r" (stack), "r"(address)
-            : "x0", "memory"
+            : "x2", "memory"
         #else // only for debugging
             "xor %%rdx, %%rdx\n"
             "mov %0, %%rsp\n"
