@@ -217,7 +217,8 @@ Elf* manager_dl_find_object(uint8_t* address) {
         if (lib && lib->type == GUEST) {
             Elf* elf = (Elf*)lib->handler;
             uint8_t* base_start = elf->base;
-            uint8_t* base_end = base_start + elf->size;
+            // *2 - host area
+            uint8_t* base_end = base_start + elf->size*2;
             if (address >= base_start && address < base_end)
                 return elf;
         }
