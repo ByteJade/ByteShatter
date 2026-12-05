@@ -317,15 +317,15 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
     }
 }
 void emit_entry(struct compiler_t* compiler) {
+    if (compiler->flags&(NEED_SAVE|NEED_ENTRY)) { // save used registers
+        cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (31<<5) | (25<<10));
+        cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (31<<5) | (27<<10));
+        cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (31<<5) | (29<<10));
+    }
     if (compiler->flags&NEED_STACK) {
         cache_emit(compiler->cache, ASF|ADD_I | TSP | (31<<5));
     }
     if (compiler->flags&NEED_ENTRY) {
-        if (compiler->flags&NEED_SAVE) { // save used registers
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (TSP<<5) | (25<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (TSP<<5) | (27<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (TSP<<5) | (29<<10));
-        }
         X86_64* n = next(compiler);
         if (n->type == PUSH) {
             skip(compiler);
@@ -344,10 +344,10 @@ void emit_ret(struct compiler_t* compiler) {
         cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 29 | (TSP<<5) | (30<<10));
     } else cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
     if (compiler->flags&NEED_SAVE) { // save used registers
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 28 | (TSP<<5) | (29<<10));
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 26 | (TSP<<5) | (27<<10));
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 24 | (TSP<<5) | (25<<10));
         cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
+        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 28 | (31<<5) | (29<<10));
+        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 26 | (31<<5) | (27<<10));
+        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 24 | (31<<5) | (25<<10));
         cache_emit(compiler->cache, ASF|ADD_I | 0 | (8<<5));
     }
     cache_emit(compiler->cache, RET_R | (30 << 5));
