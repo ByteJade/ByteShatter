@@ -10,6 +10,7 @@
 
 void* execute(void* address) {
     void* ret = 0;
+    setup_signals();
     asm volatile (
     #ifdef __aarch64__
         "blr %1\n"

@@ -52,7 +52,6 @@ int main(int argc, char** argv, char** envp) {
     const char* filename = argv[guest_argc];
     stack_setup(argc - guest_argc, argv + guest_argc, envp);
 
-    setup_signals();
     Library* file = manager_dlopen(filename, RTLD_NOW);
     if (!file) { logger_fatal(); }
     Elf* elf = (Elf*)file->handler;
