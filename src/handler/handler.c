@@ -27,7 +27,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     emit_call((uint32_t*)pc, target);
     cache_unlock(cache);
     logger_deb("found patch: %i", block_id);
-    if (block_id == debugger_patch()) debugger_brk(target);
+    //if (block_id == debugger_patch()) debugger_brk(target);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;
