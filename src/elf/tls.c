@@ -1,11 +1,17 @@
 #include "tls.h"
 #include "../tools/tools.h"
 #include "../tools/logger.h"
+#include "../tools/vector.h"
 
 static char *tls = NULL;
 static size_t tls_size = 0;
+static size_t* offsets = NULL;
 
+void tls_init(void) {
+    offsets = vector_init(sizeof(size_t), CAP_MIN);;
+}
 void tls_fini(void) {
+    vector_fini(offsets);
     free(tls);
 }
 
@@ -21,7 +27,12 @@ size_t tls_request_segment(size_t size, size_t align, FILE* fp) {
     fread(tls + off, 1, size, fp);
 
     tls_size = new_size;
-    return off;
+    size_t id = vector_push(vector_p(offsets));
+    offsets[id] = off;
+    return id;
+}
+size_t tls_get_segment_offset(size_t id) {
+    return offsets[id];
 }
 
 void *tls_init_unique(void) {
@@ -33,7 +44,7 @@ void *tls_init_unique(void) {
 
     Tcbhead *tcb = (Tcbhead *)(mem + tcb_off);
     tcb->tcb = tcb;
-    tcb->dtv = NULL;
+    tcb->dtv = NULL; // TODO: dtv init
     tcb->self = tcb;
     return tcb;
 }

@@ -17,7 +17,7 @@ typedef struct {
 
     uint8_t* base;
     size_t size;
-    size_t tls;
+    size_t tls_id;
 } Elf;
 
 /* Initializes the guest elf */

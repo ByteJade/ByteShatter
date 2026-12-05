@@ -7,8 +7,12 @@
 #define TCB_ALIGN 64
 
 typedef struct {
+    unsigned long generation;
+    char* modules[];
+} Dtv;
+typedef struct {
     void* tcb;
-    void* dtv;
+    Dtv* dtv;
     void* self;
     int multiple_threads;
     int gscope_flag;
@@ -17,9 +21,11 @@ typedef struct {
     size_t pointer_guard;
 } Tcbhead;
 
+void tls_init(void);
 void tls_fini(void);
 
 size_t tls_request_segment(size_t size, size_t align, FILE* fp);
+size_t tls_get_segment_offset(size_t id);
 
 void* tls_init_unique(void);
 void tls_fini_unique(void* block);

@@ -65,6 +65,12 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
             case R_X86_64_RELATIVE:
                 *patch = (Elf64_Addr)(elf->base + rel->r_addend);
                 break;
+            case R_X86_64_DTPMOD64:
+                *patch = elf->tls_id;
+                break;
+            case R_X86_64_TPOFF64:
+                *patch = sym->st_value + rela->r_addend + tls_get_segment_offset(elf->tls_id);
+                break;
             case R_X86_64_IRELATIVE:
                 *patch = (Elf64_Addr)execute((void*)(elf->base + rel->r_addend));
                 break;
@@ -160,7 +166,7 @@ Elf* elf_init(const char* filepath) {
             }
         } else if (phdr->p_type == PT_TLS) {
             fseek(fp, phdr->p_offset, SEEK_SET);
-            elf->tls = tls_request_segment(phdr->p_filesz, phdr->p_align, fp);
+            elf->tls_id = tls_request_segment(phdr->p_filesz, phdr->p_align, fp);
             logger_warn("TLS used");
             #ifndef __aarch64__
                 logger_fatal();
