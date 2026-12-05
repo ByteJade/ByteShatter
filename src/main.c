@@ -1,7 +1,6 @@
 #include "tools/logger.h"
 #include "handler/launcher.h"
 #include "handler/debugger.h"
-#include "handler/handler.h"
 #include "elf/manager.h"
 #include "elf/stack.h"
 

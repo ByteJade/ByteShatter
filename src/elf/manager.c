@@ -154,6 +154,7 @@ void* _manager_try_dlopen(const char* filepath, FileType* type) {
 }
 
 void manager_init(void) {
+    tls_init();
     libraries = (Library**)vector_init(sizeof(Library*), CAP_MIN);
 }
 void manager_fini(void) {
