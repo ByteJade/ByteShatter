@@ -41,7 +41,7 @@ uint32_t cache_search(Cache* cache, uint8_t* guest);
 /* Get host address of block */
 uint32_t* cache_get_address(Cache* cache, uint32_t block_id);
 /* Compile block_id code */
-uint32_t* cache_compile(Cache* cache, uint32_t block_id);
+uint32_t* cache_compile(Cache* cache, uint32_t block_id, int save);
 /* Get current host pointer */
 uint32_t* cache_get_host(Cache* cache);
 /* Get cache memory usage */

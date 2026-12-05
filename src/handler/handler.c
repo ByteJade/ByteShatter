@@ -22,7 +22,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     cache_lock(cache);
     uint32_t* target = cache_get_address(cache, block_id);
     if (!target) {
-        target = cache_compile(cache, block_id);
+        target = cache_compile(cache, block_id, 0);
     }
     emit_call((uint32_t*)pc, target);
     cache_unlock(cache);
@@ -41,7 +41,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         uint32_t block_id = cache_search(cache, pc);
         uint32_t* target = cache_get_address(cache, block_id);
         if (!target) {
-            target = cache_compile(cache, block_id);
+            target = cache_compile(cache, block_id, 1);
         }
         cache_unlock(cache);
         sc_set_pc(sc, (size_t)target);

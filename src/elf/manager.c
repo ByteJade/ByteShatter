@@ -76,7 +76,7 @@ void* _manage_guest_fastcache(Elf* elf, size_t symbol) {
     uint8_t* guest = normalize_address(symbol, elf->base);
     uint32_t block_id = cache_search(cache, guest);
     uint32_t* dst = cache_get_address(cache, block_id);
-    if (!dst) dst = cache_compile(cache, block_id);
+    if (!dst) dst = cache_compile(cache, block_id, 0);
     cache_unlock(cache);
     return dst;
 }

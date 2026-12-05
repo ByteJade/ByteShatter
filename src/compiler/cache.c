@@ -78,10 +78,11 @@ uint32_t cache_search(Cache* cache, uint8_t* guest) {
 uint32_t* cache_get_address(Cache* cache, uint32_t block_id) {
     return cache->blocks[block_id].host;
 }
-uint32_t* cache_compile(Cache* cache, uint32_t block_id) {
+uint32_t* cache_compile(Cache* cache, uint32_t block_id, int save) {
     Block* block = cache->blocks + block_id;
     if (!block->host) {
         compiler_t* compiler = compiler_init();
+        compiler_set_savemode(compiler, save); 
         block->host = compiler_step(compiler, block->guest);
         compiler_fini(compiler);
     }
