@@ -113,7 +113,7 @@ int emulate(compiler_t* compiler, X86_64* buf) {
             do_jump = 1;
             [[fallthrough]];
         case CALL: case PUSH: case POP:
-            compiler->flags |= NEED_ENTRY;
+            compiler->flags |= NEED_ENTRY | NEED_STACK;
             break;
         case JO ... JG:
             push_jump(compiler, buf->dst.imm);
