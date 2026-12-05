@@ -194,7 +194,7 @@ void elf_fini(Elf* elf) {
         size_t count = fini_arraysz / sizeof(Elf64_Addr);
         for (size_t i = 0; i < count; i++) {
             logger_log("Jump to fini_array[%i]", i);
-            execute(fini_array[i]);
+            execute(normalize_address((size_t)fini_array[i], elf->base));
         }
     }
     if (elf) {
@@ -223,7 +223,7 @@ void elf_load(Elf* elf) {
         size_t count = init_arraysz / sizeof(Elf64_Addr);
         for (size_t i = 0; i < count; i++) {
             logger_log("Jump to init_array[%i]", i);
-            execute(init_array[i]);
+            execute(normalize_address((size_t)init_array[i], elf->base));
         }
     }
 }

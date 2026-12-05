@@ -71,11 +71,14 @@ static int _manager_patch_library(struct dl_phdr_info* info, size_t size, void* 
     return 0;
 }
 void* _manage_guest_fastcache(Elf* elf, size_t symbol) {
+    Cache* cache = elf->cache;
+    cache_lock(cache);
     uint8_t* guest = normalize_address(symbol, elf->base);
-    uint32_t block_id = cache_search(elf->cache, guest);
-    uint32_t* dst = cache_get_address(elf->cache, block_id);
-    if (dst) return dst;
-    return cache_compile(elf->cache, block_id);
+    uint32_t block_id = cache_search(cache, guest);
+    uint32_t* dst = cache_get_address(cache, block_id);
+    if (!dst) dst = cache_compile(cache, block_id);
+    cache_unlock(cache);
+    return dst;
 }
 void* _manager_get_sym(Library* lib, const char* symname) {
     void* override = overrides_dlsym(symname);

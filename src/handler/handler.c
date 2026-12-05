@@ -1,10 +1,34 @@
 #include "handler.h"
+#include "debugger.h"
 #include "../tools/logger.h"
 #include "../compiler/cache.h"
+#include "../compiler/encoder.h"
 #include "../elf/manager.h"
 #include <stdint.h>
 #include <unistd.h>
 
+void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
+    (void)sig; (void)info;
+    ucontext_t* ctx = (ucontext_t*)ucontext;
+    struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
+    
+    uint8_t* pc = (uint8_t*)sc_get_pc(sc);
+    int block_id = (*pc >> 5) & 0xFFFF;
+    /*if (block_id == 0) {
+        debugger_step(sc);
+        return;
+    }*/
+    Cache* cache = manager_dl_find_object(pc)->cache;
+    cache_lock(cache);
+    uint32_t* target = cache_get_address(cache, block_id);
+    if (!target) {
+        target = cache_compile(cache, block_id);
+    }
+    emit_call((uint32_t*)pc, target);
+    cache_unlock(cache);
+    logger_deb("found patch: %i", block_id);
+    if (block_id == debugger_patch()) debugger_brk(target);
+}
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;
     struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
@@ -13,11 +37,13 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     Cache* cache = manager_dl_find_object(pc)->cache;
     if (cache) {
         logger_deb("Found unhandled jump %p", pc);
+        cache_lock(cache);
         uint32_t block_id = cache_search(cache, pc);
         uint32_t* target = cache_get_address(cache, block_id);
         if (!target) {
             target = cache_compile(cache, block_id);
         }
+        cache_unlock(cache);
         sc_set_pc(sc, (size_t)target);
         return;
     }
@@ -26,21 +52,23 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     else if (sig == SIGILL) name = "SIGILL";
     else name = "SIGSEGV";
     logger_err("%s", name);
-    //debugger_step(sc);
+    debugger_step(sc);
     sc_print_regs_host(sc);
     _exit(0);
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info; (void)ucontext;
-    //ucontext_t* ctx = (ucontext_t*)ucontext;
-    //struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
-    //if (!debugger_enabled())
+    ucontext_t* ctx = (ucontext_t*)ucontext;
+    struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
+    if (!debugger_enabled())
         _exit(0);
-    //debugger_step(sc);
+    debugger_step(sc);
 }
 
 void setup_signals(void) {
-    // TODO
+    struct sigaction sa_trap = {0};
+    sa_trap.sa_sigaction = _handler_sigbrk;
+    sa_trap.sa_flags = SA_SIGINFO;
     struct sigaction sa_sigint  = {0};
     sa_sigint.sa_sigaction = _handler_sigint;
     sa_sigint.sa_flags = SA_SIGINFO;
@@ -48,8 +76,10 @@ void setup_signals(void) {
     sa_segv.sa_sigaction = _handler_sigsegv;
     sa_segv.sa_flags = SA_SIGINFO;
 
+    sigaction(SIGTRAP, &sa_trap, NULL);
     sigaction(SIGSEGV, &sa_segv, NULL);
     sigaction(SIGILL, &sa_segv, NULL);
+    sigaction(SIGBUS, &sa_segv, NULL);
     sigaction(SIGINT, &sa_sigint, NULL);
     sigaction(SIGQUIT, &sa_sigint, NULL);
 }
