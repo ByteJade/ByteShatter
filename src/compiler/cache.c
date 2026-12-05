@@ -44,6 +44,7 @@ void cache_lock(Cache* cache) {
 }
 void cache_start_block(Cache* cache, uint32_t block_id) {
     cache->blocks[block_id].host = cache->host + cache->count;
+    cache->count_prev = cache->count;
 }
 void cache_emit(Cache* cache, uint32_t data) {
     if (cache->count >= cache->capacity) {
