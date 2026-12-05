@@ -217,7 +217,7 @@ void elf_load(Elf* elf) {
     void** init_array = (void**)elf_tag_get(elf->dyntag, DT_INIT_ARRAY, elf->base);
     size_t init_arraysz = elf_tag_get(elf->dyntag, DT_INIT_ARRAYSZ, NULL);
     if (init) {
-        logger_log("Jump to init%p", init);
+        logger_log("Jump to init %p", init);
         execute(init);
     }
     if (init_array) {
