@@ -317,7 +317,7 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
     }
 }
 void emit_entry(struct compiler_t* compiler) {
-    if (compiler->flags&(NEED_SAVE|NEED_ENTRY)) { // save used registers
+    if (compiler->flags&NEED_SAVE && compiler->flags&NEED_ENTRY) { // save used registers
         cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (31<<5) | (25<<10));
         cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (31<<5) | (27<<10));
         cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (31<<5) | (29<<10));
