@@ -13,12 +13,15 @@ void* execute(void* address) {
     asm volatile (
     #ifdef __aarch64__
         "blr %1\n"
+        : "=r"(ret)
+        : "r"(address)
+        : "memory", "x30"
     #else
         "call *%1\n"
-    #endif
         : "=r"(ret)
         : "r"(address)
         : "memory"
+    #endif
     );
     return ret;
 }

@@ -113,7 +113,7 @@ int emulate(compiler_t* compiler, X86_64* buf) {
             do_jump = 1;
             [[fallthrough]];
         case CALL: case PUSH: case POP:
-            compiler->flags |= NEED_STACK | NEED_ENTRY;
+            compiler->flags |= NEED_ENTRY;
             break;
         case JO ... JG:
             push_jump(compiler, buf->dst.imm);
@@ -192,6 +192,10 @@ void patch_step(compiler_t* compiler) {
         } else logger_err("Compiler: Cannot patch jump");
     }
 }
+
+void compiler_set_savemode(compiler_t* compiler, int save) {
+    compiler->flags = save * NEED_SAVE;
+}
 uint32_t* compiler_step(compiler_t* compiler, uint8_t* guest) {
     logger_deb("Start compile: %p", guest);
     struct timespec t_start, t_end;
@@ -210,11 +214,12 @@ uint32_t* compiler_step(compiler_t* compiler, uint8_t* guest) {
     }
     patch_step(compiler);
     if (debugger_enabled()) {
-        if (debugger_patch() < 0) debugger_brk(compiler->entry);
+        //if (debugger_patch() < 0) debugger_brk(compiler->entry);
         clock_gettime(CLOCK_MONOTONIC, &t_end);
         uint64_t nseconds = (uint64_t)(t_end.tv_sec - t_start.tv_sec) * 1000000000ULL + 
                     (t_end.tv_nsec - t_start.tv_nsec);
         logger_deb("Compile finish, time: %li nseconds\n", nseconds);
+        cache_print(compiler->cache);
     }
     cache_end_block(compiler->cache);
     return compiler->entry;
