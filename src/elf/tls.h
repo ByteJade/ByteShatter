@@ -1,0 +1,27 @@
+#ifndef TLS_H
+#define TLS_H
+
+#include <stdlib.h>
+#include <stdio.h>
+
+#define TCB_ALIGN 64
+
+typedef struct {
+    void* tcb;
+    void* dtv;
+    void* self;
+    int multiple_threads;
+    int gscope_flag;
+    size_t sysinfo;
+    size_t stack_guard;
+    size_t pointer_guard;
+} Tcbhead;
+
+void tls_fini(void);
+
+size_t tls_request_segment(size_t size, size_t align, FILE* fp);
+
+void* tls_init_unique(void);
+void tls_fini_unique(void* block);
+
+#endif
