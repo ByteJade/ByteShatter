@@ -3,7 +3,8 @@
 #include "../tools/vector.h"
 #include "../tools/logger.h"
 #include "../compiler/encoder.h"
-//#include "../compiler/cache.h"
+#include "../compiler/cache.h"
+#include "../elf/manager.h"
 #include "../printers/printer_aarch64.h"
 #include <pthread.h>
 #include <stdlib.h>
@@ -37,7 +38,7 @@ void debugger_brk(uint32_t* host) {
     break_t* b = breaks + break_p;
     b->pos = host;
     b->instr = *host;
-    *host = BRK;
+    *host = BRK | (UINT16_MAX << 5);
     __builtin___clear_cache(host, host+1);
 }
 void debugger_ret(uint32_t* host) {
@@ -155,6 +156,7 @@ void debugger_help() {
 void debugger_step(struct sigcontext* sc) {
     if (!enabled) return;
     pthread_mutex_lock(&mut);
+    Cache* cache = manager_dl_find_object((uint8_t*)sc_get_pc(sc))->cache;
     debugger_ret((uint32_t*)sc_get_pc(sc));
     int run = 1;
     char line[256];
@@ -199,12 +201,12 @@ void debugger_step(struct sigcontext* sc) {
                 int delta = atoi(argv[1])*4;
                 debugger_brk((uint32_t*)(sc_get_pc(sc) + delta));
             } break;
-            /*case 'c':
-                cache_print();
+            case 'c':
+                cache_print(cache);
                 break;
             case 'u':
-                cache_usage();
-                break;*/
+                cache_usage(cache);
+                break;
             default:
                 debugger_help();
         }

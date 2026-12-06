@@ -13,11 +13,11 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
     
     uint8_t* pc = (uint8_t*)sc_get_pc(sc);
-    int block_id = (*pc >> 5) & 0xFFFF;
-    /*if (block_id == 0) {
+    int block_id = (*pc >> 5) & UINT16_MAX;
+    if (block_id == UINT16_MAX) {
         debugger_step(sc);
         return;
-    }*/
+    }
     Cache* cache = manager_dl_find_object(pc)->cache;
     cache_lock(cache);
     uint32_t* target = cache_get_address(cache, block_id);
@@ -27,7 +27,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     emit_call((uint32_t*)pc, target);
     cache_unlock(cache);
     logger_deb("found patch: %i", block_id);
-    //if (block_id == debugger_patch()) debugger_brk(target);
+    if (block_id == debugger_patch()) debugger_brk(target);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;
