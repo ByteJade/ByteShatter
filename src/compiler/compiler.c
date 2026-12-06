@@ -201,7 +201,7 @@ uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* gue
     compiler->cache = cache;
     compiler->guest = guest;
     compiler->start = guest;
-    
+
     logger_deb("Start compile: %p at %p", guest, cache_get_host(compiler->cache));
     decode_step(compiler);
     cache_start_block(compiler->cache, cache_search(compiler->cache, guest));
@@ -215,7 +215,6 @@ uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* gue
 
     patch_step(compiler);
     if (debugger_enabled()) {
-        if (debugger_patch() < 0) debugger_brk(compiler->entry);
         clock_gettime(CLOCK_MONOTONIC, &t_end);
         uint64_t nseconds = (uint64_t)(t_end.tv_sec - t_start.tv_sec) * 1000000000ULL + 
                     (t_end.tv_nsec - t_start.tv_nsec);

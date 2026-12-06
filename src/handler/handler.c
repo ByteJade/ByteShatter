@@ -38,7 +38,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
         emit_call((uint32_t*)pc, target);
         cache_unlock(cache);
         logger_deb("found patch: %i", block_id);
-        if (block_id == debugger_patch()) debugger_brk(target);
+        if (block_id == debugger_patch()) debugger_step(sc);
     }
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
@@ -57,16 +57,17 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         }
         cache_unlock(cache);
         sc_set_pc(sc, (size_t)target);
-        return;
+        if (block_id == debugger_patch()) debugger_step(sc);
+    } else {
+        const char* name;
+        if (sig == SIGBUS) name = "SIGBUS";
+        else if (sig == SIGILL) name = "SIGILL";
+        else name = "SIGSEGV";
+        logger_err("%s", name);
+        debugger_step(sc);
+        sc_print_regs_host(sc);
+        logger_fatal();
     }
-    const char* name;
-    if (sig == SIGBUS) name = "SIGBUS";
-    else if (sig == SIGILL) name = "SIGILL";
-    else name = "SIGSEGV";
-    logger_err("%s", name);
-    debugger_step(sc);
-    sc_print_regs_host(sc);
-    _exit(0);
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info; (void)ucontext;
