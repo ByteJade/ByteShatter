@@ -22,21 +22,21 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
     
     uint8_t* pc = (uint8_t*)sc_get_pc(sc);
-    int block_id = (*pc >> 5) & UINT16_MAX;
-    if (block_id == UINT16_MAX) {
+    int block_id = (*pc >> 5) & 0xffff;
+    if (block_id == 0) {
         debugger_step(sc);
-        return;
+    } else {
+        Cache* cache = _handler_get_cache_safe(pc);
+        cache_lock(cache);
+        uint32_t* target = cache_get_address(cache, block_id);
+        if (!target) {
+            target = cache_compile(cache, block_id, 0);
+        }
+        emit_call((uint32_t*)pc, target);
+        cache_unlock(cache);
+        logger_deb("found patch: %i", block_id);
+        if (block_id == debugger_patch()) debugger_brk(target);
     }
-    Cache* cache = _handler_get_cache_safe(pc);
-    cache_lock(cache);
-    uint32_t* target = cache_get_address(cache, block_id);
-    if (!target) {
-        target = cache_compile(cache, block_id, 0);
-    }
-    emit_call((uint32_t*)pc, target);
-    cache_unlock(cache);
-    logger_deb("found patch: %i", block_id);
-    if (block_id == debugger_patch()) debugger_brk(target);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;

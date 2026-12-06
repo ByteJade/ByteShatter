@@ -38,7 +38,7 @@ void debugger_brk(uint32_t* host) {
     break_t* b = breaks + break_p;
     b->pos = host;
     b->instr = *host;
-    *host = BRK | (UINT16_MAX << 5);
+    *host = BRK;
     __builtin___clear_cache(host, host+1);
 }
 void debugger_ret(uint32_t* host) {
@@ -205,7 +205,7 @@ void debugger_step(struct sigcontext* sc) {
                 cache_print(cache);
                 break;
             case 'u':
-                cache_usage(cache);
+                printf("Cache usage: %li bytes\n", cache_usage(cache));
                 break;
             default:
                 debugger_help();

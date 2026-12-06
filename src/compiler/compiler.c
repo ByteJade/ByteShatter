@@ -1,7 +1,6 @@
 #include "compiler.h"
 #include "encoder.h"
 #include "cache.h"
-#include "../elf/manager.h"
 #include "../tools/vector.h"
 #include "../tools/logger.h"
 #include "../handler/debugger.h"
