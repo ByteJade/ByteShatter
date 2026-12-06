@@ -219,7 +219,6 @@ uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* gue
         uint64_t nseconds = (uint64_t)(t_end.tv_sec - t_start.tv_sec) * 1000000000ULL + 
                     (t_end.tv_nsec - t_start.tv_nsec);
         logger_deb("Compile finish, time: %li nseconds\n", nseconds);
-        cache_print(compiler->cache);
     }
     cache_end_block(compiler->cache);
     return compiler->entry;
