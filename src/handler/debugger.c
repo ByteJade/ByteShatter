@@ -84,6 +84,7 @@ void debugger_step(struct sigcontext* sc) {
         switch (*argv[0]) {
             case 's':
                 patch = vector_size(cache->blocks);
+                [[fallthrough]];
             case 'e':
                 run = 0;
                 break;
