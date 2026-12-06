@@ -177,8 +177,7 @@ void encode_step(compiler_t* compiler, block_t* block) {
         if (p) p->host = cache_get_host(compiler->cache);
         X86_64* buf = skip(compiler);
         encode(compiler, buf);
-    }
-    logger_deb("End compile");
+    };
 }
 void patch_step(compiler_t* compiler) {
     size_t patches_size = vector_size(compiler->patches);
@@ -202,8 +201,8 @@ uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* gue
     compiler->cache = cache;
     compiler->guest = guest;
     compiler->start = guest;
+    
     logger_deb("Start compile: %p at %p", guest, cache_get_host(compiler->cache));
-
     decode_step(compiler);
     cache_start_block(compiler->cache, cache_search(compiler->cache, guest));
     size_t end = vector_size(compiler->blocks);
@@ -212,6 +211,8 @@ uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* gue
         block_t* block = compiler->blocks + i;
         encode_step(compiler, block);
     }
+    logger_deb("End compile");
+
     patch_step(compiler);
     if (debugger_enabled()) {
         if (debugger_patch() < 0) debugger_brk(compiler->entry);
