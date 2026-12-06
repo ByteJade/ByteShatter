@@ -188,7 +188,6 @@ Elf* elf_init(const char* filepath) {
     return elf;
 }
 void elf_fini(Elf* elf) {
-    /* TODO: fix segfault at __do_global_dtors_aux
     void* fini = (void*)elf_tag_get(elf->dyntag, DT_FINI, elf->base);
     void** fini_array = (void**)elf_tag_get(elf->dyntag, DT_FINI_ARRAY, elf->base);
     size_t fini_arraysz = elf_tag_get(elf->dyntag, DT_FINI_ARRAYSZ, NULL);
@@ -204,7 +203,7 @@ void elf_fini(Elf* elf) {
             logger_log("Jump to fini_array[%i] %p", i, address);
             execute(address);
         }
-    } */
+    }
     if (elf) {
         cache_fini(elf->cache);
         free(elf->sym_cache);
