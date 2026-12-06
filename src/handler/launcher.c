@@ -1,5 +1,6 @@
 #include "launcher.h"
 #include "../handler/handler.h"
+#include "../handler/debugger.h"
 #include "../tools/logger.h"
 #include "../tools/tools.h"
 #include "../elf/overrides.h"
@@ -39,7 +40,7 @@ void launch(void* address) {
     sigaction(SIGINT, &sa_ignore, &sa_old_int);
     sigaction(SIGQUIT, &sa_ignore, &sa_old_quit);
 
-    pid_t pid = fork();
+    pid_t pid = debugger_enabled() ? 0 : fork();
     if (pid == 0) {
         setup_signals();
         set_program_name();
