@@ -1,6 +1,7 @@
 #include "debugger.h"
 #include "handler.h"
 #include "../tools/logger.h"
+#include "../tools/vector.h"
 #include "../compiler/cache.h"
 #include "../elf/manager.h"
 #include <pthread.h>
@@ -54,7 +55,8 @@ void print_memory(struct sigcontext* sc, char argv[3][64], int argc) {
     }
 }
 void debugger_help() {
-    printf("debugger commands:\n");
+    printf("debugger commands:\n");;
+    printf("skip - go to next compiled function\n");
     printf("exit - continue execution\n");
     printf("quit - exit from programm\n");
     printf("flags - print cpu flags\n");
@@ -80,6 +82,8 @@ void debugger_step(struct sigcontext* sc) {
         argc = sscanf(line, "%s %s %s", argv[0], argv[1], argv[2]);
         if (!argc) break;
         switch (*argv[0]) {
+            case 's':
+                patch = vector_size(cache->blocks);
             case 'e':
                 run = 0;
                 break;
