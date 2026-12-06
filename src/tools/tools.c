@@ -24,7 +24,8 @@ int get_symlink(const char *filepath, char *dst, size_t size) {
 char* get_filename(const char* filepath) {
     if (!filepath) return NULL;
     char* slash = strrchr((char*)filepath, '/');
-    return slash ? slash + 1 : (char*)filepath;
+    char* name = slash ? slash + 1 : (char*)filepath;
+    return memcmp(name, "my_", 3) ? name : name + 3;
 }
 uint32_t get_hash(const char* str) {
     uint32_t hash = C_HASH;

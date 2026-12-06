@@ -7,11 +7,11 @@
 static int start_stack = STACK_SIZE;
 
 [[noreturn]] void usage(void) {
-    printf("Usage:\n");
-    printf("\t-debugger : initialize debugger\n");
-    printf("\t-preload <path> : load library by path or name\n");
-    printf("\t-logger <level> : set logger level\n");
-    printf("\t-stack <scale> : set stack size as 1MB * scale\n");
+    printf("Usage: shatter <args> \"file\" <file_args>\n");
+    printf("\t--debugger : initialize debugger\n");
+    printf("\t--preload <path> : load library by path or name\n");
+    printf("\t--logger <level> : set logger level\n");
+    printf("\t--stack <scale> : set stack size as 1MB * scale\n");
     exit(EXIT_SUCCESS);
 }
 
@@ -20,7 +20,9 @@ int parce_argv(int argc, char** argv) {
     for (; argp < argc; argp++) {
         char* arg = argv[argp];
         if (*arg != '-') return argp;
-        switch (*(arg+1)) {
+        char com = *(arg+1);
+        if (com == '-') com = *(arg+2);
+        switch (com) {
             case 'd':
                 debugger_init();
                 break;
@@ -45,14 +47,12 @@ int parce_argv(int argc, char** argv) {
 
 int main(int argc, char** argv, char** envp) {
     manager_init();
-    stack_init(start_stack);
     int guest_argc = parce_argv(argc, argv);
-
-    const char* filename = argv[guest_argc];
+    stack_init(start_stack);
     stack_setup(argc - guest_argc, argv + guest_argc, envp);
 
-    Library* file = manager_dlopen(filename, RTLD_NOW);
-    if (!file) { logger_fatal(); }
+    Library* file = manager_dlopen(argv[guest_argc], RTLD_NOW);
+    if (!file) logger_fatal();
     Elf* elf = (Elf*)file->handler;
     launch(elf->base + elf->head.e_entry);
 
