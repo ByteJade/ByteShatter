@@ -7,11 +7,14 @@
 #include <stdint.h>
 #include <unistd.h>
 
-Cache* _handler_get_cache_safe(uint8_t* pc) {
+Cache* _handler_get_cache_safe(uint8_t* pc, int safe) {
     Elf* elf = manager_dl_find_object(pc);
     if (!elf) {
-        logger_err("There is no loaded elf");
-        logger_fatal();
+        if (safe) {
+            logger_err("There is no loaded elf");
+            logger_fatal();
+        }
+        return NULL;
     }
     return elf->cache;
 }
@@ -26,7 +29,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     if (block_id == 0) {
         debugger_step(sc);
     } else {
-        Cache* cache = _handler_get_cache_safe(pc);
+        Cache* cache = _handler_get_cache_safe(pc, 1);
         cache_lock(cache);
         uint32_t* target = cache_get_address(cache, block_id);
         if (!target) {
@@ -43,7 +46,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
 
     uint8_t* pc = (uint8_t*)sc_get_pc(sc);
-    Cache* cache = _handler_get_cache_safe(pc);
+    Cache* cache = _handler_get_cache_safe(pc, 0);
     if (cache) {
         logger_deb("Found unhandled jump %p", pc);
         cache_lock(cache);
