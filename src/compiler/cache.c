@@ -84,7 +84,7 @@ uint32_t* cache_compile(Cache* cache, uint32_t block_id, int save) {
     if (!block->host) {
         compiler_t* compiler = compiler_init();
         compiler_set_savemode(compiler, save); 
-        block->host = compiler_step(compiler, block->guest);
+        block->host = compiler_step(compiler, cache, block->guest);
         compiler_fini(compiler);
     }
     return block->host;
