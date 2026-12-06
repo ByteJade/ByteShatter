@@ -197,13 +197,14 @@ void compiler_set_savemode(compiler_t* compiler, int save) {
     compiler->flags = save * NEED_SAVE;
 }
 uint32_t* compiler_step(compiler_t* compiler, uint8_t* guest) {
-    logger_deb("Start compile: %p", guest);
     struct timespec t_start, t_end;
     if (debugger_enabled()) 
         clock_gettime(CLOCK_MONOTONIC, &t_start);
     compiler->cache = manager_dl_find_object(guest)->cache;
     compiler->guest = guest;
     compiler->start = guest;
+    logger_deb("Start compile: %p at %p", guest, cache_get_host(compiler->cache));
+
     decode_step(compiler);
     cache_start_block(compiler->cache, cache_search(compiler->cache, guest));
     size_t end = vector_size(compiler->blocks);
