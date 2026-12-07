@@ -2,6 +2,7 @@
 #define HANDLER_H
 
 #include <stdlib.h>
+#include <stdint.h>
 #include <signal.h>
 
 #define NF(pstate) ((pstate >> 31) & 1)
@@ -9,16 +10,23 @@
 #define CF(pstate) ((pstate >> 29) & 1)
 #define VF(pstate) ((pstate >> 28) & 1)
 
+typedef struct {
+    void* fault_address;
+    size_t regs[31];
+    size_t sp;
+    uint32_t* pc;
+    size_t pstate;
+} aarch64_sigcontext;
+
+
 void setup_signals(void);
 
 void handler_init(void);
 
-size_t sc_get_pc(struct sigcontext* sc);
-void sc_set_pc(struct sigcontext* sc, size_t pc);
-void sc_jump(struct sigcontext* sc);
-int sc_get_flags(struct sigcontext* sc);
-size_t sc_get_reg_host(struct sigcontext* sc, const char* reg);
-void sc_print_flags(struct sigcontext* sc);
-void sc_print_regs_host(struct sigcontext* sc);
+void sc_jump(aarch64_sigcontext* sc, uint32_t* pc);
+int sc_get_flags(aarch64_sigcontext* sc);
+size_t sc_get_reg_host(aarch64_sigcontext* sc, const char* reg);
+void sc_print_flags(aarch64_sigcontext* sc);
+void sc_print_regs_host(aarch64_sigcontext* sc);
 
 #endif

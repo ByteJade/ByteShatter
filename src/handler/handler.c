@@ -8,8 +8,8 @@
 #include <stdint.h>
 #include <unistd.h>
 
-Cache* _handler_get_cache_safe(uint8_t* pc, int safe) {
-    Elf* elf = manager_dl_find_object(pc);
+Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
+    Elf* elf = manager_dl_find_object((uint8_t*)pc);
     if (!elf) {
         if (safe) {
             logger_err("There is no loaded elf");
@@ -23,9 +23,9 @@ Cache* _handler_get_cache_safe(uint8_t* pc, int safe) {
 void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
-    struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
+    aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
     
-    uint8_t* pc = (uint8_t*)sc_get_pc(sc);
+    uint32_t* pc = sc->pc;
     int block_id = (*pc >> 5) & 0xffff;
     if (block_id == 0) {
         debugger_step(sc);
@@ -44,21 +44,20 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;
-    struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
+    aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
 
-    uint8_t* pc = (uint8_t*)sc_get_pc(sc);
+    uint32_t* pc = sc->pc;
     Cache* cache = _handler_get_cache_safe(pc, 0);
     if (cache) {
         logger_deb("Found unhandled jump %p", pc);
         cache_lock(cache);
-        uint32_t block_id = cache_search(cache, pc);
+        uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         uint32_t* target = cache_get_address(cache, block_id);
         if (!target) {
             target = cache_compile(cache, block_id, 1);
         }
         cache_unlock(cache);
-        sc_set_pc(sc, (size_t)target);
-        sc_jump(sc);
+        sc_jump(sc, target);
         if (block_id == debugger_patch()) debugger_step(sc);
     } else {
         const char* name;
@@ -74,7 +73,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info; (void)ucontext;
     ucontext_t* ctx = (ucontext_t*)ucontext;
-    struct sigcontext* sc = (struct sigcontext*)&ctx->uc_mcontext;
+    aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
     if (!debugger_enabled())
         _exit(0);
     debugger_step(sc);
@@ -99,44 +98,25 @@ void setup_signals(void) {
     sigaction(SIGQUIT, &sa_sigint, NULL);
 }
 
-size_t sc_get_pc(struct sigcontext* sc) {
-    #ifdef __aarch64__
-    return sc->pc;
-    #else
-    return 0;
-    #endif
-}
-void sc_set_pc(struct sigcontext* sc, size_t pc) {
-    #ifdef __aarch64__
-    sc->pc = pc;
-    #endif
-}
-void sc_jump(struct sigcontext* sc) {
-    #ifdef __aarch64__
+void sc_jump(aarch64_sigcontext* sc, uint32_t* pc) {
     sc->regs[27] = (size_t)tls_init_unique();
     sc->regs[28] = sc->sp;
-    #endif
+    sc->pc = pc;
 }
-int sc_get_flags(struct sigcontext* sc) {
-    #ifdef __aarch64__
+int sc_get_flags(aarch64_sigcontext* sc) {
     return sc->pstate;
-    #else
-    return 0;
-    #endif
 }
-size_t sc_get_reg_host(struct sigcontext* sc, const char* reg) {
-    #ifdef __aarch64__
+size_t sc_get_reg_host(aarch64_sigcontext* sc, const char* reg) {
     if (reg[0] == 'x') {
         int num;
         sscanf(reg+1, "%i", &num);
         return sc->regs[num];
     }
     if (reg[0] == 's' && reg[1] == 'p') return sc->sp;
-    if (reg[0] == 'p' && reg[1] == 'c') return sc->pc;
-    #endif
+    if (reg[0] == 'p' && reg[1] == 'c') return(size_t)sc->pc;
     return 0;
 }
-void sc_print_flags(struct sigcontext* sc) {
+void sc_print_flags(aarch64_sigcontext* sc) {
     int pstate = sc_get_flags(sc);
     printf("Flags: N%i Z%i C%i V%i\n",
         NF(pstate),
@@ -145,12 +125,10 @@ void sc_print_flags(struct sigcontext* sc) {
         VF(pstate)
     );
 }
-void sc_print_regs_host(struct sigcontext* sc) {
-    #ifdef __aarch64__
-    printf("pc: %llX\n", sc->pc);
+void sc_print_regs_host(aarch64_sigcontext* sc) {
+    printf("pc: %p\n", sc->pc);
     for (int i = 0; i < 31; i++) {
-        printf("X%i: %llX\n", i, sc->regs[i]);
+        printf("X%i: %lX\n", i, sc->regs[i]);
     }
-    printf("sp: %llX\n", sc->sp);
-    #endif
+    printf("sp: %lX\n", sc->sp);
 }
