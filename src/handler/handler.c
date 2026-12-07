@@ -99,8 +99,8 @@ void setup_signals(void) {
 }
 
 void sc_jump(aarch64_sigcontext* sc, uint32_t* pc) {
-    sc->regs[27] = (size_t)tls_init_unique();
-    sc->regs[28] = sc->sp;
+    sc->regs[TLS] = (size_t)tls_init_unique();
+    sc->regs[TSP] = sc->sp;
     sc->pc = pc;
 }
 int sc_get_flags(aarch64_sigcontext* sc) {

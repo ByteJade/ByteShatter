@@ -4,6 +4,8 @@
 #include "decoder.h"
 
 extern const uint8_t x86_regs[];
+#define TSP 18
+#define TLS 27
 
 #define UNK 0xFFFFFFFF
 
