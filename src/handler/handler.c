@@ -113,7 +113,7 @@ void sc_set_pc(struct sigcontext* sc, size_t pc) {
 }
 void sc_jump(struct sigcontext* sc) {
     #ifdef __aarch64__
-    sc->regs[27] = tls_init_unique();
+    sc->regs[27] = (size_t)tls_init_unique();
     sc->regs[28] = sc->sp;
     #endif
 }
