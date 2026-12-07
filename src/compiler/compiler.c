@@ -196,22 +196,22 @@ void compiler_set_savemode(compiler_t* compiler, int save) {
 }
 uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* guest) {
     struct timespec t_start, t_end;
-    if (debugger_enabled()) 
+    if (debugger_enabled()) {
+        logger_deb("Start compile: %p at %p", guest, cache_get_host(cache));
         clock_gettime(CLOCK_MONOTONIC, &t_start);
+    }
     compiler->cache = cache;
     compiler->guest = guest;
     compiler->start = guest;
 
-    logger_deb("Start compile: %p at %p", guest, cache_get_host(compiler->cache));
     decode_step(compiler);
-    cache_start_block(compiler->cache, cache_search(compiler->cache, guest));
+    cache_start_block(cache, cache_search(cache, guest));
     size_t end = vector_size(compiler->blocks);
     for (size_t i = 0; i < end; i++) {
         logger_log("start block %i", i);
         block_t* block = compiler->blocks + i;
         encode_step(compiler, block);
     }
-    logger_deb("End compile");
 
     patch_step(compiler);
     if (debugger_enabled()) {
@@ -220,7 +220,7 @@ uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* gue
                     (t_end.tv_nsec - t_start.tv_nsec);
         logger_deb("Compile finish, time: %li nseconds\n", nseconds);
     }
-    cache_end_block(compiler->cache);
+    cache_end_block(cache);
     return compiler->entry;
 }
 
