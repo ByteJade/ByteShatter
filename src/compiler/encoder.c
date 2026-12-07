@@ -11,6 +11,7 @@
 #define SC3R 12
 #define XZR 31
 #define TSP 28
+#define TLS 27
 
 const uint8_t x86_regs[] = {
     8, 3, 2, 19,
@@ -106,7 +107,7 @@ void emit_address(compiler_t* compiler, uint8_t dst, operand_t* op, X86_64* buf)
     if (op->type == (MEM|IMM)) {
         int full;
         if (buf->prefix == FS) {
-            cache_emit(compiler->cache, GET_FS | dst);
+            cache_emit(compiler->cache, ASF|ADD_I | (dst) | (TLS<<5));
             full = op->imm;
         } else full = emit_rip(compiler, op, dst);
         if (full) emit_add_signed(compiler->cache, dst, dst, full, ASF);
@@ -143,7 +144,7 @@ void emit_mem(compiler_t* compiler, uint32_t grp, operand_t* op, X86_64* buf, in
     }  else if (op->type == (MEM|IMM)) {
         int full;
         if (buf->prefix == FS) {
-            if (!fast) cache_emit(compiler->cache, GET_FS | SC1R);
+            if (!fast) cache_emit(compiler->cache, ASF|ADD_I | (SC1R) | (TLS<<5));
             full = op->imm;
         } else {
             if (!fast) full = emit_rip(compiler, op, SC1R);
@@ -241,6 +242,7 @@ void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
             } else cache_emit(compiler->cache, BRK | (block_id<<5));
         } else emit_patch(compiler, buf);
     } else {
+        cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
         uint8_t dst;
         if (buf->dst.type&MEM) {
             emit_mem(compiler, LD_GRP|SC1R, &buf->dst, buf, 0);
@@ -317,17 +319,12 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
     }
 }
 void emit_entry(struct compiler_t* compiler) {
-    if (compiler->flags&NEED_SAVE) { // save used registers
-        if (compiler->flags&NEED_ENTRY) {
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (31<<5) | (25<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (31<<5) | (27<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (31<<5) | (29<<10));
-        }
-        if (compiler->flags&NEED_STACK) {
-            cache_emit(compiler->cache, ASF|ADD_I | TSP | (31<<5));
-        }
+    // save used registers
+    if (compiler->flags&NEED_SAVE && compiler->flags&NEED_ENTRY) {
+        cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (TSP<<5) | (25<<10));
+        cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (TSP<<5) | (27<<10));
+        cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 28 | (TSP<<5) | (29<<10));
     }
-    
     if (compiler->flags&NEED_ENTRY) {
         X86_64* n = next(compiler);
         if (n->type == PUSH) {

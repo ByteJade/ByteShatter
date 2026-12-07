@@ -7,7 +7,6 @@ extern const uint8_t x86_regs[];
 
 #define UNK 0xFFFFFFFF
 
-#define GET_FS 0xD53BD040
 #define ADRP 0x90000000
 
 #define ASF 0x80000000

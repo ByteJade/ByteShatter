@@ -4,6 +4,7 @@
 #include "../compiler/cache.h"
 #include "../compiler/encoder.h"
 #include "../elf/manager.h"
+#include "../elf/tls.h"
 #include <stdint.h>
 #include <unistd.h>
 
@@ -57,6 +58,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         }
         cache_unlock(cache);
         sc_set_pc(sc, (size_t)target);
+        sc_jump(sc);
         if (block_id == debugger_patch()) debugger_step(sc);
     } else {
         const char* name;
@@ -107,6 +109,12 @@ size_t sc_get_pc(struct sigcontext* sc) {
 void sc_set_pc(struct sigcontext* sc, size_t pc) {
     #ifdef __aarch64__
     sc->pc = pc;
+    #endif
+}
+void sc_jump(struct sigcontext* sc) {
+    #ifdef __aarch64__
+    sc->regs[27] = tls_init_unique();
+    sc->regs[28] = sc->sp;
     #endif
 }
 int sc_get_flags(struct sigcontext* sc) {

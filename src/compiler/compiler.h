@@ -19,8 +19,7 @@ typedef struct {
 } patch_t;
 
 enum CompileFlags {
-    NEED_ENTRY = 1<<0,
-    NEED_STACK = 1<<1,
+    NEED_ENTRY = 1<<1,
     NEED_SAVE  = 1<<2,
     NEED_TAIL  = 1<<3,
 };

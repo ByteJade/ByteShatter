@@ -3,12 +3,13 @@
 #include "../tools/logger.h"
 #include "../tools/vector.h"
 
-static char *tls = NULL;
+static char* tls = NULL;
 static size_t tls_size = 0;
 static size_t* offsets = NULL;
+__thread Tcbhead* unique_tls = NULL;
 
 void tls_init(void) {
-    offsets = vector_init(sizeof(size_t), CAP_MIN);;
+    offsets = vector_init(sizeof(size_t), CAP_MIN);
 }
 void tls_fini(void) {
     vector_fini(offsets);
@@ -16,6 +17,7 @@ void tls_fini(void) {
 }
 
 size_t tls_request_segment(size_t size, size_t align, FILE* fp) {
+    logger_log("Request tls (size %li, align %li)", size, align);
     if (align == 0) align = 1;
     size_t off = align_up(tls_size, align);
     size_t new_size = off + size;
@@ -35,21 +37,24 @@ size_t tls_get_segment_offset(size_t id) {
     return offsets[id];
 }
 
-void *tls_init_unique(void) {
-    size_t tcb_off = align_up(tls_size, TCB_ALIGN);
+void* tls_init_unique(void) {
+    if (!unique_tls) {
+        logger_log("Create unique tls (size %li)", tls_size);
+        size_t tcb_off = align_up(tls_size, TCB_ALIGN);
 
-    char *mem = (char*)calloc(1, tcb_off + sizeof(Tcbhead));
-    logger_assert(mem == NULL);
-    if (tls_size) memcpy(mem, tls, tls_size);
+        char *mem = (char*)calloc(1, tcb_off + sizeof(Tcbhead));
+        logger_assert(mem == NULL);
+        if (tls_size) memcpy(mem, tls, tls_size);
 
-    Tcbhead *tcb = (Tcbhead *)(mem + tcb_off);
-    tcb->tcb = tcb;
-    tcb->dtv = NULL; // TODO: dtv init
-    tcb->self = tcb;
-    return tcb;
+        unique_tls = (Tcbhead *)(mem + tcb_off);
+        unique_tls->tcb = unique_tls;
+        unique_tls->dtv = NULL; // TODO: dtv init
+        unique_tls->self = unique_tls;
+    }
+    return unique_tls;
 }
 
-void tls_fini_unique(void *block) {
+void tls_fini_unique() {
     size_t tcb_off = align_up(tls_size, TCB_ALIGN);
-    free((char*)block - tcb_off);
+    free((char*)unique_tls - tcb_off);
 }
