@@ -29,7 +29,7 @@ void debugger_init(void) {
 void debugger_fini(void) {
     enabled = 0;
 }
-void print_memory(struct sigcontext* sc, char argv[3][64], int argc) {
+void print_memory(aarch64_sigcontext* sc, char argv[3][64], int argc) {
     size_t reg = sc_get_reg_host(sc, argv[1]+1);
     if (!reg) {
         logger_err("%s = (NULL)", argv[1]);
@@ -68,10 +68,10 @@ void debugger_help() {
     printf("cache - print last compiled block\n");
     printf("usage - print memory usage\n");
 }
-void debugger_step(struct sigcontext* sc) {
+void debugger_step(aarch64_sigcontext* sc) {
     if (!enabled) return;
     pthread_mutex_lock(&mut);
-    Cache* cache = manager_dl_find_object((uint8_t*)sc_get_pc(sc))->cache;
+    Cache* cache = manager_dl_find_object((uint8_t*)sc->pc)->cache;
     int run = 1;
     char line[256];
     char argv[3][64];
@@ -125,6 +125,6 @@ void debugger_step(struct sigcontext* sc) {
 int debugger_enabled(void) {
     return enabled;
 }
-int debugger_patch(void) {
+uint32_t debugger_patch(void) {
     return patch;
 }

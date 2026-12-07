@@ -10,6 +10,6 @@ void debugger_init(void);
 void debugger_fini(void);
 void debugger_step(aarch64_sigcontext* sc);
 int debugger_enabled(void);
-int debugger_patch(void);
+uint32_t debugger_patch(void);
 
 #endif
