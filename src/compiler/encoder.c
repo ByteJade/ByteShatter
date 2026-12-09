@@ -317,12 +317,14 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
     }
 }
 void emit_entry(struct compiler_t* compiler) {
-    if (compiler->flags&NEED_ENTRY) {
-        if (compiler->flags&NEED_SAVE) { // save used registers
+    if (compiler->flags&NEED_SAVE) { // save used registers
+        if (compiler->flags&NEED_ENTRY) {
             cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (31<<5) | (25<<10));
             cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (31<<5) | (TSP<<10));
-            cache_emit(compiler->cache, ASF|ADD_I | TSP | (31<<5));
         }
+        cache_emit(compiler->cache, ASF|ADD_I | TSP | (31<<5));
+    }
+    if (compiler->flags&NEED_ENTRY) {
         X86_64* n = next(compiler);
         if (n->type == PUSH) {
             skip(compiler);
