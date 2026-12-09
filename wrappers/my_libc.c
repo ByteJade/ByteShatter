@@ -4,7 +4,7 @@
 
 WRAP_VOID_FUNC(exit)
 WRAP_VOID_FUNC(_exit)
-WRAP_BIG_FUNC(__libc_start_main)
+WRAP_MED_FUNC(__libc_start_main)
 // IO
 WRAP_FUNC(puts)
 WRAP_FUNC(putchar)
