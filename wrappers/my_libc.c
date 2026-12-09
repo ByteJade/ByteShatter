@@ -4,7 +4,20 @@
 
 WRAP_VOID_FUNC(exit)
 WRAP_VOID_FUNC(_exit)
-WRAP_BIG_FUNC(__libc_start_main)
+//WRAP_BIG_FUNC(__libc_start_main)
+void my___libc_start_main(
+    int (*main)(int, char**, char**),
+    int argc, char** argv,
+    void (*init)(void), void (*fini)(void),
+    void (*rtld_fini)(void), void (*stack_end))
+{
+    int res = 0;
+    if (init) init();
+    printf("Jump to %p main(%i, %p, NULL)", main, argc, argv);
+    if (main) res = main(argc, argv, NULL);
+    if (rtld_fini) rtld_fini();
+    _exit(res);
+}
 // IO
 WRAP_FUNC(puts)
 WRAP_FUNC(putchar)
