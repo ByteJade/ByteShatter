@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <unistd.h>
 
-WRAP_VOID_FUNC(exit)
-WRAP_VOID_FUNC(_exit)
+WRAP_FUNC(exit)
+WRAP_FUNC(_exit)
 WRAP_MED_FUNC(__libc_start_main)
 // IO
 WRAP_FUNC(puts)
@@ -41,7 +41,7 @@ WRAP_FUNC(open)
 WRAP_FUNC(close)
 WRAP_FUNC(mkdir)
 WRAP_FUNC(fileno)
-WRAP_VOID_FUNC(rewind)
+WRAP_FUNC(rewind)
 
 // string
 WRAP_FUNC(__strcpy_chk)
@@ -86,7 +86,7 @@ WRAP_FUNC(memchr)
 WRAP_FUNC(malloc)
 WRAP_FUNC(calloc)
 WRAP_FUNC(realloc)
-WRAP_VOID_FUNC(free)
+WRAP_FUNC(free)
 
 // time
 WRAP_FUNC(time)
@@ -106,8 +106,8 @@ WRAP_FUNC(getrusage)
 WRAP_FUNC(sysconf)
 
 // CXA
-WRAP_VOID_FUNC(__cxa_finalize)
-WRAP_VOID_FUNC(__stack_chk_fail)
+WRAP_FUNC(__cxa_finalize)
+WRAP_FUNC(__stack_chk_fail)
 
 WRAP_FUNC(wait)
 WRAP_FUNC(fork)
@@ -160,6 +160,7 @@ int construct_format(const char* src, char* dst) {
     return pos-1;
 }
 size_t my_vsnprintf(char *buffer, size_t bufsz, const char *format, void* vlist) {
+    WRAPPED_ARG(buffer);
     char c;
     size_t cur = 0;
     size_t avail = bufsz;
@@ -187,14 +188,13 @@ size_t my_vsnprintf(char *buffer, size_t bufsz, const char *format, void* vlist)
             avail = 0;
         }
     } while (c != '\0');
-    WRAPPED_RET(cur);
     return cur;
 }
 size_t my_vprintf(const char *format, void* vlist) {
+    WRAPPED_ARG(format);
     char buffer[256];
     size_t cur = my_vsnprintf(buffer, sizeof(buffer), format, vlist);
     printf("%s", buffer);
-    WRAPPED_RET(cur);
     return cur;
 }
 int syscall_override[] = {
@@ -204,7 +204,6 @@ int syscall_override[] = {
     [11] = 215,
 };
 long my_syscall(long sysno, long arg1, long arg2, long arg3, long arg4, long arg5, long arg6) {
-    long ret = syscall(syscall_override[sysno], arg1, arg2, arg3, arg4, arg5, arg6);
-    WRAPPED_RET(ret);
-    return ret;
+    WRAPPED_ARG(sysno);
+    return syscall(syscall_override[sysno], arg1, arg2, arg3, arg4, arg5, arg6);
 }

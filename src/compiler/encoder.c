@@ -12,8 +12,8 @@
 #define XZR 31
 
 const uint8_t x86_regs[] = {
-    8, 3, 2, 19,
-    TSP, 29, 1, 0,
+    0, 3, 2, 19,
+    TSP, 29, 1, 8,
     4, 5, 6, 7,
     20, 21, 22, 23,
 };
@@ -318,10 +318,7 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
 }
 void emit_entry(struct compiler_t* compiler) {
     if (compiler->flags&NEED_SAVE) { // save used registers
-        if (compiler->flags&NEED_ENTRY) {
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 24 | (31<<5) | (25<<10));
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | 26 | (31<<5) | (TSP<<10));
-        }
+        cache_emit(compiler->cache, ASF|ADD_I | 8 | (0<<5));
         cache_emit(compiler->cache, ASF|ADD_I | TSP | (31<<5));
     }
     if (compiler->flags&NEED_ENTRY) {
@@ -344,9 +341,6 @@ void emit_ret(struct compiler_t* compiler) {
     } else cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
     if (compiler->flags&NEED_SAVE) { // save used registers
         cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 26 | (31<<5) | (TSP<<10));
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 24 | (31<<5) | (25<<10));
-        cache_emit(compiler->cache, ASF|ADD_I | 0 | (8<<5));
     }
     cache_emit(compiler->cache, RET_R | (30 << 5));
 }

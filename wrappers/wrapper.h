@@ -1,59 +1,44 @@
 #ifdef __aarch64__
-#define WRAPPED_RET(ret) \
+#define WRAPPED_ARG(ret) \
     asm volatile ( \
-        "mov x8, %0\n" \
-        : : "r"(ret) \
+        "mov %0, x0\n" \
+        : "r"(ret) : \
         : "memory" \
     )
 /* void function; returns nothing, just jump */
-#define WRAP_VOID_FUNC(func) \
-    void my_##func() { asm volatile( "b " #func ); }
-/* fewer than 6 arguments; returns something*/
 #define WRAP_FUNC(func) \
-    void my_##func() { \
-        asm volatile( \
-            "stp x30, x29, [sp, #-16]!\n" \
-            "bl " #func "\n" \
-            "ldp x30, x29, [sp], #16\n" \
-            "mov x8, x0\n" \
+    __attribute__((naked, noreturn)) void my_##func() { asm volatile( \
+            "mov x0, x8\n" \
+            "b " #func \
         ); \
     }
 /* more than 6 arguments; load 7 and 8 from the stack*/
 #define WRAP_MED_FUNC(func) \
-    void my_##func() { \
+    __attribute__((naked, noreturn)) void my_##func() { \
         asm volatile( \
-            "stp x30, x29, [sp, #-16]!\n" \
+            "mov x0, x8\n" \
             "ldp x6, x7, [sp]\n" \
-            "bl " #func "\n" \
-            "ldp x30, x29, [sp], #16\n" \
-            "mov x8, x0\n" \
+            "b " #func "\n" \
         ); \
     }
 /* more than 8 arguments; load 7 and 8 from stack, shift stack*/
 #define WRAP_BIG_FUNC(func) \
-    void my_##func() { \
+    __attribute__((naked, noreturn)) void my_##func() { \
         asm volatile( \
-            "mov x24, x30\n" \
-            "ldp x25, x26, [sp]\n" \
+            "mov x0, x8\n" \
             "ldp x6, x7, [sp], #16\n" \
-            "bl " #func "\n" \
-            "stp x25, x26, [sp, #-16]!\n" \
-            "mov x30, x24\n" \
-            "mov x8, x0\n" \
+            "b " #func "\n" \
         ); \
     }
 #else
-#define WRAPPED_RET(ret) asm volatile("nop\n")
+#define WRAPPED_ARG(ret) asm volatile("nop\n")
 #define JUMP(func) \
-    __attribute__((naked)) \
+    __attribute__((naked, noreturn)) \
     void my_##func() { \
         asm volatile("jmp " #func); \
     }
 
-#define WRAP_VOID_FUNC(func) JUMP(func)
-#define WRAP_OBJ_FUNC(func)  JUMP(func)
 #define WRAP_FUNC(func)      JUMP(func)
-#define WRAP_PAIR_FUNC(func) JUMP(func)
 #define WRAP_MED_FUNC(func)  JUMP(func)
 #define WRAP_BIG_FUNC(func)  JUMP(func)
 #endif
