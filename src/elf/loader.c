@@ -126,6 +126,7 @@ void _elf_search_symbols(Elf* elf, FILE* fp) {
         if (elf->symtab && elf->dynsym) {
             char* symtab = elf->symtab;
             elf->sym_cache = (uint32_t*)malloc(sizeof(uint32_t) * elf->dynsymsz);
+            logger_assert(elf->sym_cache == NULL);
             for (size_t j = 1; j < elf->dynsymsz; j++) {
                 Elf64_Sym* sym = elf->dynsym + j;
                 const char* sym_name = symtab + sym->st_name;
@@ -178,13 +179,6 @@ Elf* elf_init(const char* filepath) {
     _elf_search_symbols(elf, fp);
     fclose(fp);
     elf_tag_fill(elf->dyntag, dyn);
-    char* strtab = (char*)elf_tag_get(elf->dyntag, DT_STRTAB, elf->base);
-    for (; dyn->d_tag != DT_NULL; dyn++) {
-        if (dyn->d_tag == DT_NEEDED) {
-            const char* name = strtab + dyn->d_un.d_val;
-            manager_dlopen(name, RTLD_GLOBAL|RTLD_NOW);
-        }
-    }
     return elf;
 }
 void elf_fini(Elf* elf) {
@@ -213,6 +207,20 @@ void elf_fini(Elf* elf) {
 }
 
 void elf_load(Elf* elf) {
+    Elf64_Dyn* dyn = NULL;
+    for (int i = 0; i < elf->head.e_phnum; i++) {
+        Elf64_Phdr* phdr = elf->pheads + i;
+        if (phdr->p_type == PT_DYNAMIC) {
+            dyn = (Elf64_Dyn*)(elf->base + phdr->p_vaddr);
+        }
+    }
+    char* strtab = (char*)elf_tag_get(elf->dyntag, DT_STRTAB, elf->base);
+    for (; dyn->d_tag != DT_NULL; dyn++) {
+        if (dyn->d_tag == DT_NEEDED) {
+            const char* name = strtab + dyn->d_un.d_val;
+            manager_dlopen(name, RTLD_GLOBAL|RTLD_NOW);
+        }
+    }
     Elf64_Relr* relr = (Elf64_Relr*)elf_tag_get(elf->dyntag, DT_RELR, elf->base);
     Elf64_Rela* rela = (Elf64_Rela*)elf_tag_get(elf->dyntag, DT_RELA, elf->base);
     Elf64_Rela* jmprel = (Elf64_Rela*)elf_tag_get(elf->dyntag, DT_JMPREL, elf->base);
