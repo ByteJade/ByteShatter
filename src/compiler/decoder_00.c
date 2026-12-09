@@ -173,6 +173,9 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0xF4:
             buf->type = HLT;
             break;
+        case 0xF6:
+            buf->size = 8;
+            [[fallthrough]]; 
         case 0xF7: {
             uint8_t modrm = fetch8(compiler);
             uint8_t code = (modrm >> 3) & 7;
