@@ -180,9 +180,18 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             uint8_t modrm = fetch8(compiler);
             uint8_t code = (modrm >> 3) & 7;
             buf->type = TEST + code;
-            buf->dst.type = REG;
-            buf->dst.reg = RAX;
-            decode_rm(compiler, &buf->src, modrm, buf->rex);
+            if (code <= 1) {
+                decode_rm(compiler, &buf->dst, modrm, buf->rex);
+                buf->src.type = IMM;
+                fetch_imm(compiler, buf);
+            } else if (code <= 3) {
+                decode_rm(compiler, &buf->dst, modrm, buf->rex);
+                buf->src.type = NONE;
+            } else {
+                buf->dst.type = REG;
+                buf->dst.reg = RAX;
+                decode_rm(compiler, &buf->src, modrm, buf->rex);
+            }
         } break;
         case 0xFE:
             buf->size = 8;
