@@ -22,13 +22,15 @@ size_t tls_request_segment(size_t size, size_t align, FILE* fp) {
     size_t off = align_up(tls_size, align);
     size_t new_size = off + size;
 
-    tls = (char*)realloc(tls, new_size);
-    logger_assert(tls == NULL);
+    if (new_size > tls_size) {
+        tls = (char*)realloc(tls, new_size);
+        logger_assert(tls == NULL);
 
-    memset(tls + tls_size, 0, new_size - tls_size);
-    fread(tls + off, 1, size, fp);
+        memset(tls + tls_size, 0, new_size - tls_size);
+        fread(tls + off, 1, size, fp);
 
-    tls_size = new_size;
+        tls_size = new_size;
+    }
     size_t id = vector_push(vector_p(offsets));
     offsets[id] = off;
     return id;
