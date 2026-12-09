@@ -19,9 +19,9 @@ typedef struct {
 } patch_t;
 
 enum CompileFlags {
-    NEED_ENTRY = 1<<1,
-    NEED_SAVE  = 1<<2,
-    NEED_TAIL  = 1<<3,
+    NEED_ENTRY = 1<<0,
+    NEED_STACK = 1<<1,
+    NEED_TAIL  = 1<<2,
 };
 
 typedef struct compiler_t {
@@ -43,7 +43,6 @@ typedef struct compiler_t {
 compiler_t* compiler_init(void);
 void compiler_fini(compiler_t* compiler);
 
-void compiler_set_savemode(compiler_t* compiler, int save);
 uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* guest);
 
 X86_64* prev(compiler_t* compiler);

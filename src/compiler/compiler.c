@@ -112,7 +112,7 @@ int emulate(compiler_t* compiler, X86_64* buf) {
             do_jump = 1;
             [[fallthrough]];
         case CALL: case PUSH: case POP:
-            compiler->flags |= NEED_ENTRY;
+            compiler->flags |= NEED_STACK | NEED_ENTRY;
             break;
         case JO ... JG:
             push_jump(compiler, buf->dst.imm);
@@ -191,9 +191,6 @@ void patch_step(compiler_t* compiler) {
     }
 }
 
-void compiler_set_savemode(compiler_t* compiler, int save) {
-    compiler->flags = save * NEED_SAVE;
-}
 uint32_t* compiler_step(compiler_t* compiler, struct _Cache* cache, uint8_t* guest) {
     struct timespec t_start, t_end;
     if (debugger_enabled()) {

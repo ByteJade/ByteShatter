@@ -21,10 +21,10 @@ Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
 }
 uint32_t* _handler_compile(
     aarch64_sigcontext* sc, Cache* cache,
-    uint32_t block_id, int save) {
+    uint32_t block_id) {
     uint32_t* target = cache_get_address(cache, block_id);
     if (!target) {
-        target = cache_compile(cache, block_id, save);
+        target = cache_compile(cache, block_id);
     }
     logger_deb("found patch: %i", block_id);
     if (block_id == debugger_patch()) debugger_step(sc);
@@ -40,7 +40,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     int block_id = (*pc >> 5) & 0xffff;
     Cache* cache = _handler_get_cache_safe(pc, 1);
     cache_lock(cache);
-    emit_call(pc, _handler_compile(sc, cache, block_id, 0));
+    emit_call(pc, _handler_compile(sc, cache, block_id));
     cache_unlock(cache);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
@@ -53,7 +53,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         logger_deb("Found unhandled jump %p", pc);
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         cache_lock(cache);
-        sc_jump(sc, _handler_compile(sc, cache, block_id, 1));
+        sc_jump(sc, _handler_compile(sc, cache, block_id));
         cache_unlock(cache);
     } else {
         const char* name;
