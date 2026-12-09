@@ -97,7 +97,9 @@ void* _manager_get_sym(Library* lib, const char* symname) {
                 const char* sym_name = symtab_str + sym->st_name;
                 if (strcmp(sym_name, symname) == 0) {
                     logger_deb("Found %s in %s\n", symname, lib->name);
-                    return (void*)_manage_guest_fastcache(elf, sym->st_value);
+                    if (ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
+                        return (void*)_manage_guest_fastcache(elf, sym->st_value);
+                    return (void*)sym->st_value;
                 }
             }
         }
