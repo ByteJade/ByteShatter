@@ -11,9 +11,9 @@
 
 #define PREF_C 3
 static const char* prefixes[PREF_C] = {
-    "",
     "./lib/",
     "/lib/",
+    "",
 };
 static const char* my_prefixes[PREF_C] = {
     "./lib/my_",
