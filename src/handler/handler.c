@@ -19,6 +19,15 @@ Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
     }
     return elf->cache;
 }
+uint32_t* _handler_compile(aarch64_sigcontext* sc, Cache* cache, uint32_t block_id) {
+    uint32_t* target = cache_get_address(cache, block_id);
+    if (!target) {
+        target = cache_compile(cache, block_id, 1);
+    }
+    logger_deb("found patch: %i", block_id);
+    if (block_id == debugger_patch()) debugger_step(sc);
+    return target;
+}
 
 void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;
@@ -27,20 +36,10 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     
     uint32_t* pc = sc->pc;
     int block_id = (*pc >> 5) & 0xffff;
-    if (block_id == 0) {
-        debugger_step(sc);
-    } else {
-        Cache* cache = _handler_get_cache_safe(pc, 1);
-        cache_lock(cache);
-        uint32_t* target = cache_get_address(cache, block_id);
-        if (!target) {
-            target = cache_compile(cache, block_id, 0);
-        }
-        emit_call((uint32_t*)pc, target);
-        cache_unlock(cache);
-        logger_deb("found patch: %i", block_id);
-        if (block_id == debugger_patch()) debugger_step(sc);
-    }
+    Cache* cache = _handler_get_cache_safe(pc, 1);
+    cache_lock(cache);
+    emit_call(pc, _handler_compile(sc, cache, block_id));
+    cache_unlock(cache);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;
@@ -50,15 +49,10 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     Cache* cache = _handler_get_cache_safe(pc, 0);
     if (cache) {
         logger_deb("Found unhandled jump %p", pc);
-        cache_lock(cache);
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
-        uint32_t* target = cache_get_address(cache, block_id);
-        if (!target) {
-            target = cache_compile(cache, block_id, 1);
-        }
+        cache_lock(cache);
+        sc_jump(sc, _handler_compile(sc, cache, block_id));
         cache_unlock(cache);
-        sc_jump(sc, target);
-        if (block_id == debugger_patch()) debugger_step(sc);
     } else {
         const char* name;
         if (sig == SIGBUS) name = "SIGBUS";
@@ -71,7 +65,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     }
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
-    (void)sig; (void)info; (void)ucontext;
+    (void)sig; (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
     if (!debugger_enabled())
