@@ -13,7 +13,7 @@
 #define ADRP_M 0x9F000000
 #define BR_M 0xFFFF0000
 #define AS_M 0x7FE0E000
-#define FS_M 0xFFFFFFF0
+//#define FS_M 0xFFFFFFF0
 #define BFM_M 0xFFC00000
 #define MUL_M 0xFFF00000
 #define MSUB_M 0xFFC08000

@@ -230,10 +230,10 @@ void decode_aarch64(uint32_t buf) {
         printf("ret");
         return;
     }
-    if ((buf&FS_M) == GET_FS) {
+    /*if ((buf&FS_M) == GET_FS) {
         printf("mrs " GREEN_COLOR "X%i, fs", get_reg(buf, 0));
         return;
-    }
+    }*/
     if ((buf&BFM_M) == SBFM) {
         printf("sbfm " GREEN_COLOR "X%i, X%i, %i, %i",
             get_reg(buf, 0), get_reg(buf, 1),
