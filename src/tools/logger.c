@@ -24,14 +24,14 @@ level_t logger_get_level(void) {
 
 void logger_lprintf(level_t level, const char* format, ...) {
     if (level > log_level) return;
-    printf("%s", prefixes[level]);
     
+    char buf[256];
     va_list args;
     va_start(args, format);
-    vprintf(format, args);
+    vsnprintf(buf, sizeof(buf), format, args);
     va_end(args);
     
-    printf(RESET_COLOR "\n");
+    printf("%s %s" RESET_COLOR "\n", prefixes[level], buf);
 }
 void logger_fatal(void) {
     printf(RED_COLOR "[FATAL] exiting\n" RESET_COLOR);
