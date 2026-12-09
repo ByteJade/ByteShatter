@@ -28,7 +28,6 @@ typedef struct {
 
 static Library** libraries = NULL;
 static const char* error = NULL;
-static size_t cur_self = SIZE_MAX;
 
 static int _manager_patch_library(struct dl_phdr_info* info, size_t size, void* data) {
     (void)size;
@@ -180,6 +179,8 @@ Library* manager_dlopen(const char* filepath, int flags) {
     }
     FileType type;
     void* handler = _manager_try_dlopen(filepath, &type);
+    size_t cur = vector_push(vector_p(libraries));
+    libraries[cur] = NULL;
     if (handler) {
         lib = (Library*)malloc(sizeof(Library));
         logger_assert(lib == NULL);
@@ -187,12 +188,9 @@ Library* manager_dlopen(const char* filepath, int flags) {
         lib->name = strdup(name);
         lib->refs = 1;
         lib->handler = handler;
-        size_t cur = vector_push(vector_p(libraries));
         libraries[cur] = lib;
         if (type == GUEST) {
-            cur_self = cur;
             elf_load((Elf*)handler);
-            cur_self = SIZE_MAX;
         }
     } else {
         lib = NULL;
@@ -202,12 +200,18 @@ Library* manager_dlopen(const char* filepath, int flags) {
     return lib;
 }
 void manager_dlclose(Library* lib) {
-    if (lib && --lib->refs <= 0) {
-        free((void*)lib->name);
-        if (lib->type == GUEST)
-            elf_fini((Elf*)lib->handler);
-        else dlclose(lib->handler);
-        free(lib);
+    size_t end = vector_size(libraries);
+    if (--lib->refs > 0) return;
+    for (int i = 0; i < end; i++) {
+        if (libraries[i] == lib) {
+            free((void*)lib->name);
+            if (lib->type == GUEST)
+                elf_fini((Elf*)lib->handler);
+            else dlclose(lib->handler);
+            free(lib);
+            libraries[i] = NULL;
+            return;
+        }
     }
 }
 
@@ -231,8 +235,8 @@ uint8_t* manager_dlsym(Library* lib, const char* symname) {
         return (uint8_t*)_manager_get_sym(lib, symname);
     }
     size_t end = vector_size(libraries);
-    for (size_t i = 0; i < end; i++) {
-        if (i != cur_self) {
+    for (size_t i = 1; i < end; i++) {
+        if (lib) {
             void* sym = _manager_get_sym(libraries[i], symname);
             if (sym) {
                 if (lib == RTLD_NEXT) lib = (Library*)RTLD_DEFAULT;
