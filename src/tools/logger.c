@@ -31,7 +31,7 @@ void logger_lprintf(level_t level, const char* format, ...) {
     vsnprintf(buf, sizeof(buf), format, args);
     va_end(args);
     
-    printf("%s %s" RESET_COLOR "\n", prefixes[level], buf);
+    printf("%s%s" RESET_COLOR "\n", prefixes[level], buf);
 }
 void logger_fatal(void) {
     printf(RED_COLOR "[FATAL] exiting\n" RESET_COLOR);
