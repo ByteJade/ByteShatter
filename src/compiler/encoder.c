@@ -233,11 +233,12 @@ void emit_patch(compiler_t* compiler, X86_64* buf) {
 void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     if (buf->dst.type == IMM) {
         if (buf->type == CALL) {
+            cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
             uint32_t block_id = cache_search(compiler->cache, compiler->guest + buf->dst.imm);
             uint32_t* target = cache_get_address(compiler->cache, block_id);
-            if (prev(compiler)->type != CALL) cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
             if (target) {
-                emit_call(cache_get_host(compiler->cache), target);
+                int32_t offset = target - cache_get_host(compiler->cache);
+                cache_emit(compiler->cache, BL | (offset & 0x3FFFFFF));
             } else cache_emit(compiler->cache, BRK | (block_id<<5));
         } else emit_patch(compiler, buf);
     } else {
