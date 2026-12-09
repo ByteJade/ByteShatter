@@ -236,7 +236,7 @@ uint8_t* manager_dlsym(Library* lib, const char* symname) {
     }
     size_t end = vector_size(libraries);
     for (size_t i = 1; i < end; i++) {
-        if (lib) {
+        if (libraries[i]) {
             void* sym = _manager_get_sym(libraries[i], symname);
             if (sym) {
                 if (lib == RTLD_NEXT) lib = (Library*)RTLD_DEFAULT;
