@@ -37,12 +37,13 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     uint32_t* pc = sc->pc;
     Cache* cache = _handler_get_cache_safe(pc, 1);
     cache_lock(cache);
-    if ((*pc&BR_M) != BRK) {
+    uint32_t instr = *pc;
+    if ((instr&BR_M) == BRK) {
+        int block_id = (instr >> 5) & 0xffff;
+        emit_call(pc, _handler_compile(sc, cache, block_id));
+    } else {
         logger_log("%p already patched\n", pc);
-        return;
     }
-    int block_id = (*pc >> 5) & 0xffff;
-    emit_call(pc, _handler_compile(sc, cache, block_id));
     cache_unlock(cache);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
