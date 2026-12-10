@@ -1,5 +1,5 @@
 #include "launcher.h"
-#include "../handler/handler.h"
+#include "handler.h"
 #include "../tools/logger.h"
 #include "../tools/tools.h"
 #include "../elf/overrides.h"
@@ -16,7 +16,7 @@ void* execute(void* address) {
         "blr %1\n"
         : "=r"(ret)
         : "r"(address)
-        : "memory", "x30"
+        : "memory", "x24", "x25", "x26", "x28", "x30"
     #else
         "call *%1\n"
         : "=r"(ret)
@@ -51,7 +51,7 @@ void launch(void* address) {
             "mov sp, %0\n"
             "br %1\n"
             : : "r" (stack), "r"(address)
-            : "x2", "memory"
+            : "x2", "x24", "x25", "x26", "x28", "x30", "memory"
         #else // only for debugging
             "xor %%rdx, %%rdx\n"
             "mov %0, %%rsp\n"

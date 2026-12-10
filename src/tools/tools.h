@@ -14,7 +14,7 @@ size_t align_up(size_t address, size_t align);
 size_t align_down(size_t address, size_t align);
 
 int get_symlink(const char *filepath, char *dst, size_t size);
-char* get_filename(const char* filepath);
+const char* get_filename(const char* filepath);
 uint32_t get_hash(const char* str);
 
 uint8_t* normalize_address(size_t address, uint8_t* base);

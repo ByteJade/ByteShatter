@@ -98,6 +98,13 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0x90: 
             buf->type = NOP;
             break;
+        case 0x91 ... 0x97:
+            buf->type = XCHG;
+            buf->dst.type = REG;
+            buf->dst.reg = RAX;
+            buf->src.type = REG;
+            buf->src.reg = byte&7;
+            break;
         case 0x98:
             buf->type = CLTQ;
             break;
@@ -139,17 +146,11 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             break;
         case 0xC6:
             buf->size = 8;
-            buf->reverse = 1;
-            buf->type = MOV;
-            decode_rm(compiler, &buf->dst, fetch8(compiler), buf->rex);
-            buf->src.type = IMM;
-            buf->src.imm = fetch8_imm(compiler);
-            break;
+            [[fallthrough]];
         case 0xC7:
             buf->reverse = 1;
             buf->type = MOV;
             decode_rm(compiler, &buf->dst, fetch8(compiler), buf->rex);
-            buf->src.type = IMM;
             fetch_imm(compiler, buf);
             break;
         case 0xC9:
@@ -180,13 +181,10 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             uint8_t modrm = fetch8(compiler);
             uint8_t code = (modrm >> 3) & 7;
             buf->type = TEST + code;
-            if (code <= 1) {
+            if (code <= 3) {
                 decode_rm(compiler, &buf->dst, modrm, buf->rex);
-                buf->src.type = IMM;
-                fetch_imm(compiler, buf);
-            } else if (code <= 3) {
-                decode_rm(compiler, &buf->dst, modrm, buf->rex);
-                buf->src.type = NONE;
+                if (code <= 1) fetch_imm(compiler, buf);
+                else buf->src.type = NONE;
             } else {
                 buf->dst.type = REG;
                 buf->dst.reg = RAX;

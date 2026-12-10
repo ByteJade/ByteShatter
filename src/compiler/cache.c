@@ -18,8 +18,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
         PROT_READ | PROT_WRITE | PROT_EXEC,
         MAP_ANON | MAP_PRIVATE,
         -1, 0
-    );
-    logger_assert(map == MAP_FAILED);
+    ); logger_assert(map == MAP_FAILED);
     #ifdef __aarch64__
     mprotect(map, size, PROT_READ | PROT_WRITE);
     #endif

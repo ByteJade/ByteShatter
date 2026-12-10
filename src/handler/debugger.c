@@ -4,19 +4,7 @@
 #include "../tools/vector.h"
 #include "../compiler/cache.h"
 #include "../elf/manager.h"
-#include <pthread.h>
-#include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <unistd.h>
-
-#define BCC_M 0xFF00001F
-
-typedef struct {
-    uint32_t* pos;
-    uint32_t instr;
-} break_t;
 
 int enabled = 0;
 int patch = -1;
@@ -64,7 +52,7 @@ void debugger_help() {
     printf("(b,h,w,d) [<reg>+<imm>] - print data in this location\n");
     printf("(b,h,w,d) [<reg>+<imm>] <data> - write data to this location\n");
     printf("level <log_level> - set log level (log, deb, warn, err)\n");
-    printf("patch <imm> - stop at this patch\n");
+    printf("patch <id> - stop at this patch\n");
     printf("cache - print last compiled block\n");
     printf("usage - print memory usage\n");
 }
@@ -89,7 +77,7 @@ void debugger_step(aarch64_sigcontext* sc) {
                 run = 0;
                 break;
             case 'q':
-                _exit(EXIT_SUCCESS);
+                exit(EXIT_SUCCESS);
                 break;
             case 'f':
                 sc_print_flags(sc);

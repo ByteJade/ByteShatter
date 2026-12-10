@@ -34,6 +34,8 @@ void manager_dlclose(Library* handle);
 Elf* manager_dl_find_object(uint8_t* address);
 /* Get symbol from file by name */
 uint8_t* manager_dlsym(Library* handle, const char* symname);
+/* Get symbol from noself file by name */
+uint8_t* manager_dlsym_noself(Elf* elf, const char* symname);
 
 /* Returns a string with an error */
 const char* manager_dlerror(void);

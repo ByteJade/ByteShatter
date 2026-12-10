@@ -29,8 +29,7 @@ void stack_init(size_t size) {
         MAP_STACK | MAP_ANON |
         MAP_PRIVATE | MAP_GROWSDOWN,
         -1, 0
-    );
-    logger_assert(stack_base == MAP_FAILED);
+    ); logger_assert(stack_base == MAP_FAILED);
     stack_down = (char*)stack_base;
     stack_top = (size_t*)(stack_down + stack_size);
 }

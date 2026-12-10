@@ -15,23 +15,21 @@ int get_symlink(const char *filepath, char *dst, size_t size) {
         return 0;
 
     ssize_t len = readlink(filepath, dst, size - 1);
-    if (len == -1)
-        return 0;
+    if (len == -1) return 0;
 
     dst[len] = '\0';
     return 1;
 }
-char* get_filename(const char* filepath) {
+const char* get_filename(const char* filepath) {
     if (!filepath) return NULL;
-    char* slash = strrchr((char*)filepath, '/');
-    char* name = slash ? slash + 1 : (char*)filepath;
+    const char* slash = strrchr((char*)filepath, '/');
+    const char* name = slash ? slash + 1 : filepath;
     return memcmp(name, "my_", 3) ? name : name + 3;
 }
 uint32_t get_hash(const char* str) {
+    char c;
     uint32_t hash = C_HASH;
-    while (*str) {
-        hash = (hash << 5) + hash + *str++;
-    }
+    while ((c = *str++)) hash += (hash << 5) + c;
     return hash;
 }
 

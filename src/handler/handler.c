@@ -22,10 +22,7 @@ Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
 uint32_t* _handler_compile(
     aarch64_sigcontext* sc, Cache* cache,
     uint32_t block_id) {
-    uint32_t* target = cache_get_address(cache, block_id);
-    if (!target) {
-        target = cache_compile(cache, block_id);
-    }
+    uint32_t* target =  cache_compile(cache, block_id);
     logger_deb("found patch: %i", block_id);
     if (block_id == debugger_patch()) debugger_step(sc);
     return target;

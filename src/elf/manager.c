@@ -71,11 +71,10 @@ static int _manager_patch_library(struct dl_phdr_info* info, size_t size, void* 
 }
 void* _manage_guest_fastcache(Elf* elf, size_t symbol) {
     Cache* cache = elf->cache;
-    cache_lock(cache);
     uint8_t* guest = normalize_address(symbol, elf->base);
+    cache_lock(cache);
     uint32_t block_id = cache_search(cache, guest);
-    uint32_t* dst = cache_get_address(cache, block_id);
-    if (!dst) dst = cache_compile(cache, block_id);
+    uint32_t* dst = cache_compile(cache, block_id);
     cache_unlock(cache);
     return dst;
 }
@@ -116,7 +115,8 @@ void _manager_finish_fullpath(char* fullpath, const char* filepath, const char* 
     char link[256];
     if (get_symlink(fullpath, link, sizeof(link))) {
         logger_log("%s is link to %s", filepath, link);
-        strcpy(get_filename(fullpath), link);
+        const char* name = get_filename(filepath);
+        strcpy((char*)name, link);
     }
 }
 void* _manager_try_dlopen(const char* filepath, FileType* type) {
@@ -181,8 +181,6 @@ Library* manager_dlopen(const char* filepath, int flags) {
     }
     FileType type;
     void* handler = _manager_try_dlopen(filepath, &type);
-    size_t cur = vector_push(vector_p(libraries));
-    libraries[cur] = NULL;
     if (handler) {
         lib = (Library*)malloc(sizeof(Library));
         logger_assert(lib == NULL);
@@ -190,6 +188,7 @@ Library* manager_dlopen(const char* filepath, int flags) {
         lib->name = strdup(name);
         lib->refs = 1;
         lib->handler = handler;
+        size_t cur = vector_push(vector_p(libraries));
         libraries[cur] = lib;
         if (type == GUEST) {
             elf_load((Elf*)handler);
@@ -237,7 +236,7 @@ uint8_t* manager_dlsym(Library* lib, const char* symname) {
         return (uint8_t*)_manager_get_sym(lib, symname);
     }
     size_t end = vector_size(libraries);
-    for (size_t i = 1; i < end; i++) {
+    for (size_t i = 0; i < end; i++) {
         if (libraries[i]) {
             void* sym = _manager_get_sym(libraries[i], symname);
             if (sym) {
@@ -247,6 +246,21 @@ uint8_t* manager_dlsym(Library* lib, const char* symname) {
         }
     }
     return NULL;
+}
+uint8_t* manager_dlsym_noself(Elf* elf, const char* symname) {
+    size_t end = vector_size(libraries);
+    Library* self = NULL;
+    for (size_t i = 1; i < end; i++) {
+        Library* lib = libraries[i];
+        if (lib) {
+            if (lib->handler == elf) self = lib;
+            else {
+                void* sym = _manager_get_sym(lib, symname);
+                if (sym) return (uint8_t*)sym;
+            }
+        }
+    } // No symbol, try self
+    return self ? manager_dlsym(self, symname) : NULL;
 }
 
 const char* manager_dlerror(void) {

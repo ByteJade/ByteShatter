@@ -27,7 +27,7 @@ size_t tls_request_segment(size_t size, size_t align, FILE* fp) {
         logger_assert(tls == NULL);
 
         memset(tls + tls_size, 0, new_size - tls_size);
-        fread(tls + off, 1, size, fp);
+        (void)fread(tls + off, 1, size, fp);
 
         tls_size = new_size;
     }

@@ -108,7 +108,7 @@ void decode_GRP0(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         decode_r_rm(compiler, buf);
     } else {
         buf->dst.type = REG;
-        buf->dst.reg = 0;
+        buf->dst.reg = RAX;
         buf->src.type = IMM;
         fetch_imm(compiler, buf);
     }
