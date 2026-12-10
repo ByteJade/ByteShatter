@@ -3,6 +3,7 @@
 #include "../tools/logger.h"
 #include "../compiler/cache.h"
 #include "../compiler/encoder.h"
+#include "../printers/printer_aarch64.h"
 #include "../elf/manager.h"
 #include "../elf/tls.h"
 #include <stdint.h>
@@ -34,9 +35,13 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
     
     uint32_t* pc = sc->pc;
-    int block_id = (*pc >> 5) & 0xffff;
     Cache* cache = _handler_get_cache_safe(pc, 1);
     cache_lock(cache);
+    if ((*pc&BR_M) != BRK) {
+        logger_log("%p already patched\n", pc);
+        return;
+    }
+    int block_id = (*pc >> 5) & 0xffff;
     emit_call(pc, _handler_compile(sc, cache, block_id));
     cache_unlock(cache);
 }
