@@ -201,7 +201,7 @@ Library* manager_dlopen(const char* filepath, int flags) {
     return lib;
 }
 void manager_dlclose(Library* lib) {
-    size_t end = vector_size(libraries);
+    int end = vector_size(libraries);
     if (--lib->refs > 0) return;
     for (int i = 0; i < end; i++) {
         if (libraries[i] == lib) {
