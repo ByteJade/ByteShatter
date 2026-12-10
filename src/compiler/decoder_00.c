@@ -111,6 +111,16 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0x99:
             buf->type = CLTD;
             break;
+        case 0xA8:
+            buf->size = 8;
+            [[fallthrough]];
+        case 0xA9:
+            buf->type = TEST;
+            buf->dst.type = REG;
+            buf->dst.reg = RAX;
+            buf->src.type = IMM;
+            fetch_imm(compiler, buf);
+            break;
         case 0xB0 ... 0xB7:
             buf->size = 8;
             [[fallthrough]];
