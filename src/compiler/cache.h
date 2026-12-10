@@ -15,7 +15,7 @@ typedef struct _Cache {
     size_t count_prev;
     size_t capacity;
 
-    Block* blocks;
+    Block* blocks; // TODO: use hash-table
 
     pthread_mutex_t mtx;
 } Cache;

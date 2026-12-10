@@ -29,9 +29,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
 }
 void cache_fini(Cache* cache) {
     if (cache) {
-        // segmentation fault without libc wrapper
-        // due to native libc registering unnecessary deconstructors
-        //munmap(cache->host - cache->capacity, cache->capacity*2);
+        munmap(cache->host - cache->capacity, cache->capacity*2);
         vector_fini(cache->blocks);
         pthread_mutex_destroy(&cache->mtx);
         free(cache);
