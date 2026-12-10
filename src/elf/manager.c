@@ -250,7 +250,7 @@ uint8_t* manager_dlsym(Library* lib, const char* symname) {
 uint8_t* manager_dlsym_noself(Elf* elf, const char* symname) {
     size_t end = vector_size(libraries);
     Library* self = NULL;
-    for (size_t i = 1; i < end; i++) {
+    for (size_t i = 0; i < end; i++) {
         Library* lib = libraries[i];
         if (lib) {
             if (lib->handler == elf) self = lib;
