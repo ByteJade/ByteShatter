@@ -96,6 +96,7 @@ void handler_init(void) {
     logger_assert(signal_stack == NULL);
     stack_t ss = { signal_stack, 0, STACK_SIZE };
     sigaltstack(&ss, NULL);
+    handler_setup_signals();
 }
 void handler_fini(void) {
     free(signal_stack);

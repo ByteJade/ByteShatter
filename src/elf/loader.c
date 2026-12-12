@@ -2,7 +2,6 @@
 #include "manager.h"
 #include "tls.h"
 #include "../compiler/cache.h"
-#include "../handler/launcher.h"
 #include "../tools/tools.h"
 #include "../tools/logger.h"
 #include <stdint.h>
