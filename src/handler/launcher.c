@@ -5,33 +5,14 @@
 #include "../elf/overrides.h"
 #include "../elf/stack.h"
 #include "../elf/tls.h"
-#include <stdint.h>
 #include <sys/wait.h>
 #include <sys/prctl.h>
 #include <unistd.h>
 
-void* execute(void* address) {
-    void* ret = 0;
-    handler_setup_signals();
-    asm volatile (
-    #ifdef __aarch64__
-        "blr %1\n"
-        : "=r"(ret)
-        : "r"(address)
-        : "memory", "x24", "x25", "x26", "x28", "x30"
-    #else
-        "call *%1\n"
-        : "=r"(ret)
-        : "r"(address)
-        : "memory"
-    #endif
-    );
-    return ret;
-}
 __thread int unique_tls_inited = 0;
+
 void execute_from_context(aarch64_sigcontext* sc, void* address) {
     int delete_tls = 0;
-    size_t ret = 0;
     if (!unique_tls_inited) {
         unique_tls_inited = 1;
         delete_tls = 1;
@@ -50,24 +31,20 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
         "blr %9\n"
         "mov sp, x23\n"
         "mov %0, x8\n"
-        : "=r"(ret)
+        : "=r"(sc->regs[0])
         : "r"(sc->regs[0]), "r"(sc->regs[1]), 
           "r"(sc->regs[2]), "r"(sc->regs[3]), 
           "r"(sc->regs[4]), "r"(sc->regs[5]),
           "r"(sc->sp), "r"(tls_init_unique()), "r"(address)
         : "memory",
-        // args 1..6
-        "x0", "x1", "x2", "x3", "x4", "x5",
-        // sp, lr, stack saves
-        "x23", "x24", "x25", "x26",
-        // tls, tsp
-        "x17", "x28", "x30"
+        "x0", "x1", "x2", "x3", "x4", "x5", // args 1..6
+        "x23", "x24", "x25", "x26", // sp, lr, stack saves
+        "x17", "x28", "x30" // tls, tsp
     #else
-        ""
+        "nop\n"
     #endif
     );
     if (delete_tls) tls_fini_unique();
-    sc->regs[0] = ret;
     sc->pc = (uint32_t*)sc->regs[30];
 }
 void launch(void* address) {
