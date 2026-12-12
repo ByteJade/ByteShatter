@@ -38,20 +38,20 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
     }
     asm volatile (
     #ifdef __aarch64__
-        "mov x0, %0\n"
-        "mov x1, %1\n"
-        "mov x2, %2\n"
-        "mov x3, %3\n"
-        "mov x4, %4\n"
-        "mov x5, %5\n"
+        "mov x0, %1\n"
+        "mov x1, %2\n"
+        "mov x2, %3\n"
+        "mov x3, %4\n"
+        "mov x4, %5\n"
+        "mov x5, %6\n"
         "mov x23, sp\n"
-        "mov sp, %6\n"
+        "mov sp, %7\n"
         "stp x6, x7, [sp, #-16]!\n"
-        "mov x17, %7\n"
-        "blr %8\n"
+        "mov x17, %8\n"
+        "blr %9\n"
         "ldp x6, x7, [sp], #16\n"
         "mov sp, x23\n"
-        "mov x0, x8\n"
+        "mov %0, x8\n"
         : "=r"(ret)
         : "r"(sc->regs[0]), "r"(sc->regs[1]), 
           "r"(sc->regs[2]), "r"(sc->regs[3]), 
@@ -63,7 +63,7 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
         // sp, lr, stack saves
         "x23", "x24", "x25", "x26",
         // tls, tsp
-        "x17", "x28"
+        "x17", "x28", "x30"
     #else
         ""
     #endif
