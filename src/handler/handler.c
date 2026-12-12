@@ -58,8 +58,9 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         logger_deb("Found unhandled jump %p", pc);
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         cache_lock(cache);
-        execute_from_context(sc, _handler_compile(sc, cache, block_id));
+        uint32_t* address = _handler_compile(sc, cache, block_id);
         cache_unlock(cache);
+        execute_from_context(sc, address);
     } else {
         const char* name;
         if (sig == SIGBUS) name = "SIGBUS";
