@@ -1,5 +1,5 @@
 TARGET   := build/shatter
-CC       := gcc
+CC       := aarch64-linux-gnu-gcc
 CFLAGS   := -Wall -Wextra -O2
 LIBFLAGS := -fPIC -shared -O2
 LIB_DIR  := build/lib
@@ -15,7 +15,7 @@ LIBS := $(LIB_DIR)/my_libc.so.6 \
         $(LIB_DIR)/my_libpng16.so.16 \
         $(LIB_DIR)/my_libjpeg.so.8
 
-$(TARGET): $(OBJS) | $(LIB_DIR) $(LIBS)
+$(TARGET): $(OBJS) | $(LIB_DIR)
 	$(CC) $(OBJS) -o $@
 
 build/obj/%.o: src/%.c

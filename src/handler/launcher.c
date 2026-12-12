@@ -4,13 +4,15 @@
 #include "../tools/tools.h"
 #include "../elf/overrides.h"
 #include "../elf/stack.h"
+#include "../elf/tls.h"
+#include <stdint.h>
 #include <sys/wait.h>
 #include <sys/prctl.h>
 #include <unistd.h>
 
 void* execute(void* address) {
     void* ret = 0;
-    setup_signals();
+    handler_setup_signals();
     asm volatile (
     #ifdef __aarch64__
         "blr %1\n"
@@ -26,9 +28,49 @@ void* execute(void* address) {
     );
     return ret;
 }
-void fini() {
-    logger_log("this is finish");
-
+__thread int unique_tls_inited = 0;
+void execute_from_context(aarch64_sigcontext* sc, void* address) {
+    int delete_tls = 0;
+    size_t ret = 0;
+    if (!unique_tls_inited) {
+        unique_tls_inited = 1;
+        delete_tls = 1;
+    }
+    asm volatile (
+    #ifdef __aarch64__
+        "mov x0, %0\n"
+        "mov x1, %1\n"
+        "mov x2, %2\n"
+        "mov x3, %3\n"
+        "mov x4, %4\n"
+        "mov x5, %5\n"
+        "mov x23, sp\n"
+        "mov sp, %6\n"
+        "stp x6, x7, [sp, #-16]!\n"
+        "mov x17, %7\n"
+        "blr %8\n"
+        "ldp x6, x7, [sp], #16\n"
+        "mov sp, x23\n"
+        "mov x0, x8\n"
+        : "=r"(ret)
+        : "r"(sc->regs[0]), "r"(sc->regs[1]), 
+          "r"(sc->regs[2]), "r"(sc->regs[3]), 
+          "r"(sc->regs[4]), "r"(sc->regs[5]),
+          "r"(sc->sp), "r"(tls_init_unique()), "r"(address)
+        : "memory",
+        // args 1..8
+        "x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7",
+        // sp, lr, stack saves
+        "x23", "x24", "x25", "x26",
+        // tls, tsp
+        "x17", "x28"
+    #else
+        ""
+    #endif
+    );
+    if (delete_tls) tls_fini_unique();
+    sc->regs[0] = ret;
+    sc->pc = (uint32_t*)sc->regs[30];
 }
 void launch(void* address) {
     struct sigaction sa_ignore = {0};
@@ -41,7 +83,7 @@ void launch(void* address) {
 
     pid_t pid = fork();
     if (pid == 0) {
-        setup_signals();
+        handler_setup_signals();
         set_program_name();
         logger_deb("Jump to entry");
         void* stack = stack_get_top();
@@ -51,7 +93,7 @@ void launch(void* address) {
             "mov sp, %0\n"
             "br %1\n"
             : : "r" (stack), "r"(address)
-            : "x2", "x24", "x25", "x26", "x28", "x30", "memory"
+            : "x2", "memory"
         #else // only for debugging
             "xor %%rdx, %%rdx\n"
             "mov %0, %%rsp\n"

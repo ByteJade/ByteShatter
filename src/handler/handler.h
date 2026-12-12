@@ -19,11 +19,10 @@ typedef struct {
 } aarch64_sigcontext;
 
 
-void setup_signals(void);
-
+void handler_setup_signals(void);
 void handler_init(void);
+void handler_fini(void);
 
-void sc_jump(aarch64_sigcontext* sc, uint32_t* pc);
 int sc_get_flags(aarch64_sigcontext* sc);
 size_t sc_get_reg_host(aarch64_sigcontext* sc, const char* reg);
 void sc_print_flags(aarch64_sigcontext* sc);

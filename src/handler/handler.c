@@ -5,7 +5,8 @@
 #include "../compiler/encoder.h"
 #include "../printers/printer_aarch64.h"
 #include "../elf/manager.h"
-#include "../elf/tls.h"
+#include "launcher.h"
+#include <signal.h>
 #include <stdint.h>
 #include <unistd.h>
 
@@ -47,6 +48,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     cache_unlock(cache);
 }
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
+    (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
 
@@ -56,7 +58,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         logger_deb("Found unhandled jump %p", pc);
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         cache_lock(cache);
-        sc_jump(sc, _handler_compile(sc, cache, block_id));
+        execute_from_context(sc, _handler_compile(sc, cache, block_id));
         cache_unlock(cache);
     } else {
         const char* name;
@@ -77,29 +79,33 @@ void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
         _exit(0);
     debugger_step(sc);
 }
-
-void setup_signals(void) {
-    struct sigaction sa_trap = {0};
+static struct sigaction sa_trap = {0};
+static struct sigaction sa_sigint  = {0};
+static struct sigaction sa_segv = {0};
+void* signal_stack = NULL;
+void handler_init(void) {
     sa_trap.sa_sigaction = _handler_sigbrk;
     sa_trap.sa_flags = SA_SIGINFO;
-    struct sigaction sa_sigint  = {0};
     sa_sigint.sa_sigaction = _handler_sigint;
     sa_sigint.sa_flags = SA_SIGINFO;
-    struct sigaction sa_segv = {0};
     sa_segv.sa_sigaction = _handler_sigsegv;
-    sa_segv.sa_flags = SA_SIGINFO;
+    sa_segv.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
 
+    signal_stack = malloc(STACK_SIZE);
+    logger_assert(signal_stack == NULL);
+    stack_t ss = { signal_stack, 0, STACK_SIZE };
+    sigaltstack(&ss, NULL);
+}
+void handler_fini(void) {
+    free(signal_stack);
+}
+void handler_setup_signals(void) {
     sigaction(SIGTRAP, &sa_trap, NULL);
     sigaction(SIGSEGV, &sa_segv, NULL);
     sigaction(SIGILL, &sa_segv, NULL);
     sigaction(SIGBUS, &sa_segv, NULL);
     sigaction(SIGINT, &sa_sigint, NULL);
     sigaction(SIGQUIT, &sa_sigint, NULL);
-}
-
-void sc_jump(aarch64_sigcontext* sc, uint32_t* pc) {
-    sc->regs[TLS] = (size_t)tls_init_unique();
-    sc->pc = pc;
 }
 int sc_get_flags(aarch64_sigcontext* sc) {
     return sc->pstate;
