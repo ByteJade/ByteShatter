@@ -71,9 +71,10 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
             case R_X86_64_TPOFF64:
                 *patch = sym->st_value + rela->r_addend + tls_get_segment_offset(elf->tls_id);
                 break;
-            case R_X86_64_IRELATIVE:
-                *patch = (Elf64_Addr)execute((void*)(elf->base + rel->r_addend));
-                break;
+            case R_X86_64_IRELATIVE: {
+                Elf64_Addr (*irel)() = (Elf64_Addr(*)())(elf->base + rel->r_addend);
+                *patch = irel();
+            } break;
             case R_X86_64_JUMP_SLOT:
             case R_X86_64_GLOB_DAT: {
                 if (ELF64_ST_BIND(sym->st_info) == STB_WEAK) {
@@ -189,20 +190,20 @@ Elf* elf_init(const char* filepath) {
     return elf;
 }
 void elf_fini(Elf* elf) {
-    void* fini = (void*)elf_tag_get(elf->dyntag, DT_FINI, elf->base);
+    void (*fini)() = (void(*)())elf_tag_get(elf->dyntag, DT_FINI, elf->base);
     size_t* fini_array = (size_t*)elf_tag_get(elf->dyntag, DT_FINI_ARRAY, elf->base);
     size_t fini_arraysz = elf_tag_get(elf->dyntag, DT_FINI_ARRAYSZ, NULL);
     
     if (fini) {
         logger_log("Jump to fini %p", fini);
-        execute(fini);
+        fini();
     }
     if (fini_array) {
         size_t count = fini_arraysz / sizeof(Elf64_Addr);
         for (size_t i = 0; i < count; i++) {
-            void* address = normalize_address(fini_array[i], elf->base);
-            logger_log("Jump to fini_array[%i] %p", i, address);
-            execute(address);
+            fini = (void(*)())normalize_address(fini_array[i], elf->base);
+            logger_log("Jump to fini_array[%i] %p", i, fini);
+            fini();
         }
     }
     if (elf) {
@@ -220,19 +221,19 @@ void elf_load(Elf* elf) {
     if (relr) _elf_reloc_relr(elf, relr, elf_tag_get(elf->dyntag, DT_RELRSZ, NULL));
     if (rela) _elf_reloc_rela(elf, rela, elf_tag_get(elf->dyntag, DT_RELASZ, NULL));
     if (jmprel) _elf_reloc_rela(elf, jmprel, elf_tag_get(elf->dyntag, DT_PLTRELSZ, NULL));
-    void* init = (void*)elf_tag_get(elf->dyntag, DT_INIT, elf->base);
+    void (*init)() = (void(*)())elf_tag_get(elf->dyntag, DT_INIT, elf->base);
     size_t* init_array = (size_t*)elf_tag_get(elf->dyntag, DT_INIT_ARRAY, elf->base);
     size_t init_arraysz = elf_tag_get(elf->dyntag, DT_INIT_ARRAYSZ, NULL);
     if (init) {
         logger_log("Jump to init %p", init);
-        execute(init);
+        init();
     }
     if (init_array) {
         size_t count = init_arraysz / sizeof(Elf64_Addr);
         for (size_t i = 0; i < count; i++) {
-            void* address = normalize_address(init_array[i], elf->base);
-            logger_log("Jump to init_array[%i] %p", i, address);
-            execute(address);
+            init = (void(*)())normalize_address(init_array[i], elf->base);
+            logger_log("Jump to init_array[%i] %p", i, init);
+            init();
         }
     }
 }
