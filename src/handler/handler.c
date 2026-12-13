@@ -133,7 +133,7 @@ void handler_init(void) {
     sa_sigint.sa_sigaction = _handler_sigint;
     sa_sigint.sa_flags = SA_SIGINFO;
     sa_segv.sa_sigaction = _handler_sigsegv;
-    sa_segv.sa_flags = SA_SIGINFO | SA_NODEFER;
+    sa_segv.sa_flags = SA_SIGINFO;
     handler_setup_signals();
 }
 void handler_setup_signals(void) {
