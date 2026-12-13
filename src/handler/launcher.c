@@ -53,19 +53,19 @@ void launch(Stack* stack, void* address) {
         handler_setup_signals();
         set_program_name(stack);
         logger_deb("Jump to entry");
-        void* stack = stack_get_top(stack);
+        void* top = stack_get_top(stack);
         asm volatile (
         #ifdef __aarch64__
             "mov x2, #0\n"
             "mov sp, %0\n"
             "br %1\n"
-            : : "r" (stack), "r"(address)
+            : : "r" (top), "r"(address)
             : "x2", "memory"
         #else // only for debugging
             "xor %%rdx, %%rdx\n"
             "mov %0, %%rsp\n"
             "jmp *%1\n"
-            : : "r" (stack), "r"(address)
+            : : "r" (top), "r"(address)
             : "rdx", "memory"
         #endif
         ); __builtin_unreachable();
