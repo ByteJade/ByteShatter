@@ -26,7 +26,7 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
         "mov x4, %5\n"
         "mov x5, %6\n"
         "mov x23, sp\n"
-        "mov sp, %7\n"
+        "mov x28, %7\n"
         "mov x17, %8\n"
         "blr %9\n"
         "mov sp, x23\n"
