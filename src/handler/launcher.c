@@ -24,7 +24,7 @@ void* get_stack_frame(uint32_t* start) {
     for (int i = 0; i < end; i++) {
         if (stack_frames[i] == NULL) {
             init_stack_frame(stack_frames + i, start);
-            return stack_frames[i];
+            return &stack_frames[i]->data[8];
         }
     }
     int new_frame = vector_push(vector_p(stack_frames));
