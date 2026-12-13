@@ -5,7 +5,7 @@
 #include <stdlib.h>
 
 #ifndef DT_NUM
-#defint DT_NUM 38
+#define DT_NUM 38
 #endif
 
 typedef struct {
