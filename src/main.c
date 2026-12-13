@@ -51,6 +51,7 @@ int main(int argc, char** argv, char** envp) {
     Stack* stack = stack_init(start_stack);
     stack_setup(stack, argc - guest_argc, argv + guest_argc, envp);
     handler_init();
+    launcher_init();
 
     Library* file = manager_dlopen(argv[guest_argc], RTLD_NOW);
     if (!file) logger_fatal();
@@ -59,6 +60,7 @@ int main(int argc, char** argv, char** envp) {
 
     stack_fini(stack);
     manager_fini();
+    launcher_fini();
     debugger_fini();
     return EXIT_SUCCESS;
 }

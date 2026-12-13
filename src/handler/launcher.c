@@ -39,8 +39,21 @@ void free_stack_frame(Buffer* stack) {
         }
     }
 }
-void launch(Stack* stack, void* address) {
+
+void launcher_init(void) {
     stack_frames = (Buffer**)vector_init(sizeof(Buffer*), CAP_MIN);
+}
+void launcher_fini(void) {
+    int end = vector_size(stack_frames);
+    for (int i = 0; i < end; i++) {
+        if (stack_frames[i]) {
+            free(stack_frames[i]);
+        }
+    }
+    vector_fini(stack_frames);
+}
+
+void launch(Stack* stack, void* address) {
     struct sigaction sa_ignore = {0};
     sa_ignore.sa_handler = SIG_IGN;
     sigemptyset(&sa_ignore.sa_mask);
@@ -82,7 +95,6 @@ void launch(Stack* stack, void* address) {
         logger_err("Cannot launch entry");
         logger_fatal();
     }
-    vector_fini(stack_frames);
 }
 void set_program_name(Stack* stack) {
     int len;
