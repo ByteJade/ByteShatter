@@ -60,7 +60,7 @@ __asm__( // trampoline
     "exec:\n"
 
     // save used registers
-    "stp x30, x28, [x18, #-16]!\n"
+    "stp x28, x30, [x18, #-16]!\n"
     "stp x23, x24, [x18, #-16]!\n"
     "stp x25, x26, [x18, #-16]!\n"
     // set tsp
@@ -81,14 +81,14 @@ __asm__( // trampoline
     "mov x18, x23\n"
     "ldp x25, x26, [x18], #16\n"
     "ldp x23, x24, [x18], #16\n"
-    "ldp x30, x28, [x18], #16\n"
+    "ldp x28, x30, [x18], #16\n"
 
     // 0 arg
     "mov x0, x18\n"
     // delete buffer
-    "stp x30, x8, [sp, #-16]!\n"
+    "stp x8, x30, [sp, #-16]!\n"
     "bl free_stack_frame\n"
-    "ldp x30, x8, [sp], #16\n"
+    "ldp x8, x30, [sp], #16\n"
 
     // return rax
     "mov x0, x8\n"
