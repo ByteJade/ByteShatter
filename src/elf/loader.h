@@ -4,6 +4,10 @@
 #include <elf.h>
 #include <stdlib.h>
 
+#ifndef DT_NUM
+#defint DT_NUM 38
+#endif
+
 typedef struct {
     Elf64_Ehdr head;
     Elf64_Phdr* pheads;
