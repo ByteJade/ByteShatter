@@ -61,8 +61,8 @@ __asm__( // trampoline
 
     // save used registers
     "stp x28, x30, [x18, #-16]!\n"
-    "stp x27, x24, [x18, #-16]!\n"
-    "stp x25, x26, [x18, #-16]!\n"
+    "stp x24, x25, [x18, #-16]!\n"
+    "stp x26, x27, [x18, #-16]!\n"
     // save trampoline buffer
     "mov x27, x18\n"
     // load target, tls
@@ -79,8 +79,8 @@ __asm__( // trampoline
 
     // load trampoline buffer
     "mov x18, x27\n"
-    "ldp x25, x26, [x18], #16\n"
-    "ldp x27, x24, [x18], #16\n"
+    "ldp x26, x27, [x18], #16\n"
+    "ldp x24, x25, [x18], #16\n"
     "ldp x28, x30, [x18], #16\n"
 
     // 0 arg
