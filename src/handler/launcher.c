@@ -49,12 +49,11 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
 }
 void launch(void* address) {
     struct sigaction sa_ignore = {0};
-    struct sigaction sa_old_int, sa_old_quit;
     sa_ignore.sa_handler = SIG_IGN;
     sigemptyset(&sa_ignore.sa_mask);
 
-    sigaction(SIGINT, &sa_ignore, &sa_old_int);
-    sigaction(SIGQUIT, &sa_ignore, &sa_old_quit);
+    sigaction(SIGINT, &sa_ignore, NULL);
+    sigaction(SIGQUIT, &sa_ignore, NULL);
 
     pid_t pid = fork();
     if (pid == 0) {
@@ -90,8 +89,6 @@ void launch(void* address) {
         logger_err("Cannot launch entry");
         logger_fatal();
     }
-    sigaction(SIGINT, &sa_old_int, NULL);
-    sigaction(SIGQUIT, &sa_old_quit, NULL);
 }
 void set_program_name(void) {
     int len;
