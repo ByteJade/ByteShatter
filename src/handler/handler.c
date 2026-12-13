@@ -79,6 +79,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     ucontext_t* ctx = (ucontext_t*)ucontext;
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
 
+    int delete_stack = 0;
     uint32_t* pc = sc->pc;
     Cache* cache = _handler_get_cache_safe(pc, 0);
     if (cache) {
@@ -87,7 +88,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         cache_lock(cache);
         uint32_t* address = _handler_compile(sc, cache, block_id);
         cache_unlock(cache);
-        execute_from_context(sc, address);
+        delete_stack = execute_from_context(sc, address);
     } else {
         const char* name;
         if (sig == SIGBUS) name = "SIGBUS";
@@ -98,7 +99,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         sc_print_regs_host(sc);
         logger_fatal();
     }
-    _handler_free_stack();
+    if (delete_stack) _handler_free_stack();
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;

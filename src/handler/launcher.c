@@ -11,7 +11,7 @@
 
 __thread int unique_tls_inited = 0;
 
-void execute_from_context(aarch64_sigcontext* sc, void* address) {
+int execute_from_context(aarch64_sigcontext* sc, void* address) {
     int delete_tls = 0;
     if (!unique_tls_inited) {
         unique_tls_inited = 1;
@@ -46,6 +46,7 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
     );
     if (delete_tls) tls_fini_unique();
     sc->pc = (uint32_t*)sc->regs[30];
+    return delete_tls;
 }
 void launch(void* address) {
     struct sigaction sa_ignore = {0};
