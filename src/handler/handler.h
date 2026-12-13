@@ -21,7 +21,6 @@ typedef struct {
 
 void handler_setup_signals(void);
 void handler_init(void);
-void handler_fini(void);
 
 int sc_get_flags(aarch64_sigcontext* sc);
 size_t sc_get_reg_host(aarch64_sigcontext* sc, const char* reg);

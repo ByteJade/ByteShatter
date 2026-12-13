@@ -25,20 +25,19 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
         "mov x3, %4\n"
         "mov x4, %5\n"
         "mov x5, %6\n"
-        "mov x23, sp\n"
-        "mov x28, %7\n"
-        "mov x17, %8\n"
-        "blr %9\n"
-        "mov sp, x23\n"
+        "mov x28, sp\n"
+        "mov x17, %7\n"
+        "blr %8\n"
+        "mov sp, x28\n"
         "mov %0, x8\n"
         : "=r"(sc->regs[0])
         : "r"(sc->regs[0]), "r"(sc->regs[1]), 
           "r"(sc->regs[2]), "r"(sc->regs[3]), 
           "r"(sc->regs[4]), "r"(sc->regs[5]),
-          "r"(sc->sp), "r"(tls_init_unique()), "r"(address)
+          "r"(tls_init_unique()), "r"(address)
         : "memory",
         "x0", "x1", "x2", "x3", "x4", "x5", // args 1..6
-        "x23", "x24", "x25", "x26", // sp, lr, stack saves
+        "x24", "x25", "x26", // sp, lr, stack saves
         "x17", "x28", "x30" // tls, tsp
     #else
         "nop\n"

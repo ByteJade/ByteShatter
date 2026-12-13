@@ -59,7 +59,6 @@ int main(int argc, char** argv, char** envp) {
 
     stack_fini();
     manager_fini();
-    handler_fini();
     debugger_fini();
     return EXIT_SUCCESS;
 }

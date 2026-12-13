@@ -83,7 +83,6 @@ void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
 static struct sigaction sa_trap = {0};
 static struct sigaction sa_sigint  = {0};
 static struct sigaction sa_segv = {0};
-void* signal_stack = NULL;
 void handler_init(void) {
     sa_trap.sa_sigaction = _handler_sigbrk;
     sa_trap.sa_flags = SA_SIGINFO;
@@ -91,17 +90,7 @@ void handler_init(void) {
     sa_sigint.sa_flags = SA_SIGINFO;
     sa_segv.sa_sigaction = _handler_sigsegv;
     sa_segv.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
-
-    signal_stack = malloc(STACK_SIZE);
-    logger_assert(signal_stack == NULL);
-    stack_t ss = { signal_stack, 0, STACK_SIZE };
-    sigaltstack(&ss, NULL);
     handler_setup_signals();
-}
-void handler_fini(void) {
-    free(signal_stack);
-    stack_t ss = {NULL, SS_DISABLE, 0};
-    sigaltstack(&ss, NULL);
 }
 void handler_setup_signals(void) {
     sigaction(SIGTRAP, &sa_trap, NULL);
