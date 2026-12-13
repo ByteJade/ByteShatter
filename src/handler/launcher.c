@@ -1,54 +1,46 @@
 #include "launcher.h"
 #include "handler.h"
 #include "../tools/logger.h"
+#include "../tools/vector.h"
 #include "../tools/tools.h"
 #include "../elf/overrides.h"
-#include "../elf/stack.h"
 #include "../elf/tls.h"
+#include <stdlib.h>
 #include <sys/wait.h>
 #include <sys/prctl.h>
 #include <unistd.h>
 
-__thread int unique_tls_inited = 0;
+Buffer** stack_frames = NULL;
 
-int execute_from_context(aarch64_sigcontext* sc, void* address) {
-    int delete_tls = 0;
-    if (!unique_tls_inited) {
-        unique_tls_inited = 1;
-        delete_tls = 1;
-    }
-    asm volatile (
-    #ifdef __aarch64__
-        "mov x0, %1\n"
-        "mov x1, %2\n"
-        "mov x2, %3\n"
-        "mov x3, %4\n"
-        "mov x4, %5\n"
-        "mov x5, %6\n"
-        "mov x23, sp\n"
-        "mov x28, %7\n"
-        "mov x18, %8\n"
-        "blr %9\n"
-        "mov sp, x23\n"
-        "mov %0, x8\n"
-        : "=r"(sc->regs[0])
-        : "r"(sc->regs[0]), "r"(sc->regs[1]), 
-          "r"(sc->regs[2]), "r"(sc->regs[3]), 
-          "r"(sc->regs[4]), "r"(sc->regs[5]),
-          "r"(sc->sp), "r"(tls_init_unique()), "r"(address)
-        : "memory",
-        "x0", "x1", "x2", "x3", "x4", "x5", // args 1..6
-        "x23", "x24", "x25", "x26", // sp, lr, stack saves
-        "x18", "x28", "x30" // tls, tsp
-    #else
-        "nop\n"
-    #endif
-    );
-    if (delete_tls) tls_fini_unique();
-    sc->pc = (uint32_t*)sc->regs[30];
-    return delete_tls;
+void init_stack_frame(Buffer** stack, uint32_t* start) {
+    *stack = (Buffer*)malloc(sizeof(Buffer));
+    logger_assert(stack == NULL);
+    (*stack)->data[0] = (size_t)start;
+    (*stack)->data[1] = (size_t)tls_init_unique();
 }
-void launch(void* address) {
+Buffer* get_stack_frame(uint32_t* start) {
+    int end = vector_size(stack_frames);
+    for (int i = 0; i < end; i++) {
+        if (stack_frames[i] == NULL) {
+            init_stack_frame(stack_frames + i, start);
+            return stack_frames[i];
+        }
+    }
+    int new_frame = vector_push(vector_p(stack_frames));
+    init_stack_frame(stack_frames + new_frame, start);
+    return stack_frames[new_frame+1];
+}
+void free_stack_frame(Buffer* stack) {
+    int end = vector_size(stack_frames);
+    for (int i = 0; i < end; i++) {
+        if (stack_frames[i] == stack) {
+            stack_frames[i] = NULL;
+            free(stack);
+        }
+    }
+}
+void launch(Stack* stack, void* address) {
+    stack_frames = (Buffer**)vector_init(sizeof(Buffer*), CAP_MIN);
     struct sigaction sa_ignore = {0};
     sa_ignore.sa_handler = SIG_IGN;
     sigemptyset(&sa_ignore.sa_mask);
@@ -59,9 +51,9 @@ void launch(void* address) {
     pid_t pid = fork();
     if (pid == 0) {
         handler_setup_signals();
-        set_program_name();
+        set_program_name(stack);
         logger_deb("Jump to entry");
-        void* stack = stack_get_top();
+        void* stack = stack_get_top(stack);
         asm volatile (
         #ifdef __aarch64__
             "mov x2, #0\n"
@@ -90,10 +82,11 @@ void launch(void* address) {
         logger_err("Cannot launch entry");
         logger_fatal();
     }
+    vector_fini(stack_frames);
 }
-void set_program_name(void) {
+void set_program_name(Stack* stack) {
     int len;
-    char* argv = stack_get_argv_len(&len);
+    char* argv = stack_get_argv_len(stack, &len);
     prctl(PR_SET_NAME, get_filename(argv), 0, 0, 0);
     set_proc_self_exe(argv);
 

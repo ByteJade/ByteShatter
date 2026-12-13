@@ -3,60 +3,51 @@
 #include <string.h>
 #include <sys/mman.h>
 
-static size_t  stack_size = 0;
-static void*   stack_base = NULL;
-static char*   stack_down = NULL;
-static size_t* stack_top  = NULL;
-
-static int     stack_argc_len = 0;
-static char*   stack_argv = NULL;
-
-void push_str(const char* str) {
-    push_arg((size_t)stack_down);
+void push_str(Stack* stack, const char* str) {
+    push_arg(stack, (size_t)stack->stack_down);
     size_t len = strlen(str) + 1;
-    memcpy(stack_down, str, len);
-    stack_down += len;
+    memcpy(stack->stack_down, str, len);
+    stack->stack_down += len;
 }
-void push_arg(size_t arg) {
-    *--stack_top = arg;
-}
-
-void stack_init(size_t size) {
-    stack_size = size;
-    stack_base = mmap(
-        NULL, stack_size,
-        PROT_READ | PROT_WRITE,
-        MAP_STACK | MAP_ANON |
-        MAP_PRIVATE | MAP_GROWSDOWN,
-        -1, 0
-    ); logger_assert(stack_base == MAP_FAILED);
-    stack_down = (char*)stack_base;
-    stack_top = (size_t*)(stack_down + stack_size);
-}
-void stack_fini(void) {
-    munmap(stack_base, stack_size);
+void push_arg(Stack* stack, size_t arg) {
+    *--stack->stack_top = arg;
 }
 
-void stack_setup(int argc, char** argv, char** envp) {
+Stack* stack_init(size_t size) {
+    Stack* stack = (Stack*)malloc(sizeof(Stack));
+    logger_assert(stack == NULL);
+    stack->stack_size = size;
+    stack->stack_base = malloc(stack->stack_size);
+    logger_assert(stack->stack_base == NULL);
+    stack->stack_down = (char*)stack->stack_base;
+    stack->stack_top = (size_t*)(stack->stack_down + stack->stack_size);
+    return stack;
+}
+void stack_fini(Stack* stack) {
+    munmap(stack->stack_base, stack->stack_size);
+    free(stack);
+}
+
+void stack_setup(Stack* stack, int argc, char** argv, char** envp) {
     int envpc = 0;
     while (envp[envpc]) envpc++;
-    if ((envpc + argc)%2 == 0) push_arg(0);
+    if ((envpc + argc)%2 == 0) push_arg(stack, 0);
     
-    push_arg(0);
-    while (*envp) push_str(*envp++);
-    push_arg(0);
-    stack_argv = stack_down;
+    push_arg(stack, 0);
+    while (*envp) push_str(stack, *envp++);
+    push_arg(stack, 0);
+    stack->stack_argv = stack->stack_down;
     for (int i = argc-1; i >= 0; i--) {
-        stack_argc_len += strlen(argv[i])+1;
-        push_str(argv[i]);
+        stack->stack_argc_len += strlen(argv[i])+1;
+        push_str(stack, argv[i]);
     }
-    push_arg(argc);
-    logger_assert((size_t)stack_top % 16 != 0);
+    push_arg(stack, argc);
+    logger_assert((size_t)stack->stack_top % 16 != 0);
 }
-void* stack_get_top() {
-    return stack_top;
+void* stack_get_top(Stack* stack) {
+    return stack->stack_top;
 }
-char* stack_get_argv_len(int* len) {
-    *len = stack_argc_len;
-    return stack_argv;
+char* stack_get_argv_len(Stack* stack, int* len) {
+    *len = stack->stack_argc_len;
+    return stack->stack_argv;
 }

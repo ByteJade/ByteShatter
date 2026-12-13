@@ -48,16 +48,16 @@ int parce_argv(int argc, char** argv) {
 int main(int argc, char** argv, char** envp) {
     manager_init();
     int guest_argc = parce_argv(argc, argv);
-    stack_init(start_stack);
-    stack_setup(argc - guest_argc, argv + guest_argc, envp);
+    Stack* stack = stack_init(start_stack);
+    stack_setup(stack, argc - guest_argc, argv + guest_argc, envp);
     handler_init();
 
     Library* file = manager_dlopen(argv[guest_argc], RTLD_NOW);
     if (!file) logger_fatal();
     Elf* elf = (Elf*)file->handler;
-    launch(elf->base + elf->head.e_entry);
+    launch(stack, elf->base + elf->head.e_entry);
 
-    stack_fini();
+    stack_fini(stack);
     manager_fini();
     debugger_fini();
     return EXIT_SUCCESS;

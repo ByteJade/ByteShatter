@@ -53,42 +53,63 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     }
     cache_unlock(cache);
 }
-int _handler_setup_stack() {
-    int marker = 0;
-    void* p = (void*)&marker;
-    if (p < signal_stack || p > signal_stack_end) {
-        signal_stack = malloc(STACK_SIZE);
-        signal_stack_end = (char*)signal_stack + STACK_SIZE;
-        logger_assert(signal_stack == NULL);
-        stack_t ss = { signal_stack, 0, STACK_SIZE };
-        sigaltstack(&ss, NULL);
-        marker = 1;
-    }
-    return marker;
-}
-void _handler_free_stack() {
-    stack_t ss = {NULL, SS_DISABLE, 0};
-    sigaltstack(&ss, NULL);
-    free(signal_stack);
-    signal_stack = NULL;
-    signal_stack_end = NULL;
-}
+size_t exec(void);
+
+__asm__( // trampoline
+    ".text\n"
+    ".globl exec\n"
+    ".type exec, @function\n"
+    "exec:\n"
+
+    // save used registers
+    "stp x30, x28, [x18, #-16]!\n"
+    "stp x23, x24, [x18, #-16]!\n"
+    "stp x25, x26, [x18, #-16]!\n"
+    // set tsp
+    "mov x28, sp\n"
+    // save trampoline buffer
+    "mov x23, x18\n"
+    // load target, tls
+    "ldp x24, x25, [x18, #-16]!\n"
+    // set tls
+    "mov x18, x25\n"
+
+    // call target
+    "blr x24\n"
+    // load sp
+    "mov sp, x28\n"
+
+    // load trampoline buffer
+    "mov x18, x23\n"
+    "ldp x25, x26, [x18], #16\n"
+    "ldp x23, x24, [x18], #16\n"
+    "ldp x30, x28, [x18], #16\n"
+
+    // 0 arg
+    "mov x0, x18\n"
+    // delete buffer
+    "stp x30, x8, [sp, #-16]!\n"
+    "call free_stack_frame"
+    "ldp x30, x8, [sp], #16\n"
+
+    // return rax
+    "mov x0, x8\n"
+    "ret x30\n"
+);
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
-    if (_handler_setup_stack()) return;
     (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
 
-    int delete_stack = 0;
     uint32_t* pc = sc->pc;
     Cache* cache = _handler_get_cache_safe(pc, 0);
     if (cache) {
         logger_deb("Found unhandled jump %p", pc);
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         cache_lock(cache);
-        uint32_t* address = _handler_compile(sc, cache, block_id);
+        sc->pc = (uint32_t*)exec;
+        sc->regs[TLS] = (size_t)get_stack_frame(_handler_compile(sc, cache, block_id));
         cache_unlock(cache);
-        delete_stack = execute_from_context(sc, address);
     } else {
         const char* name;
         if (sig == SIGBUS) name = "SIGBUS";
@@ -99,8 +120,6 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         sc_print_regs_host(sc);
         logger_fatal();
     }
-    // TODO: __thread resource manager
-    //if (delete_stack) _handler_free_stack();
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;
@@ -116,7 +135,7 @@ void handler_init(void) {
     sa_sigint.sa_sigaction = _handler_sigint;
     sa_sigint.sa_flags = SA_SIGINFO;
     sa_segv.sa_sigaction = _handler_sigsegv;
-    sa_segv.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
+    sa_segv.sa_flags = SA_SIGINFO | SA_NODEFER;
     handler_setup_signals();
 }
 void handler_setup_signals(void) {

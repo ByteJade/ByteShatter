@@ -1,9 +1,16 @@
 #ifndef LAUNCHER_H
 #define LAUNCHER_H
-#include "handler.h"
 
-int execute_from_context(aarch64_sigcontext* sc, void* address);
-void launch(void* address);
-void set_program_name(void);
+#include "handler.h"
+#include "../elf/stack.h"
+
+typedef struct {
+    size_t data[8];
+} Buffer;
+
+Buffer* get_stack_frame(uint32_t* start);
+void free_stack_frame(Buffer* stack);
+void launch(Stack* stack, void* address);
+void set_program_name(Stack* stack);
 
 #endif
