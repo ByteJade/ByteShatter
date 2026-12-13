@@ -90,6 +90,8 @@ void launch(void* address) {
         logger_err("Cannot launch entry");
         logger_fatal();
     }
+    sigaction(SIGINT, &sa_old_int, NULL);
+    sigaction(SIGQUIT, &sa_old_quit, NULL);
 }
 void set_program_name(void) {
     int len;
