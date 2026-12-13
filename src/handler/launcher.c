@@ -13,10 +13,11 @@
 Buffer** stack_frames = NULL;
 
 void init_stack_frame(Buffer** stack, uint32_t* start) {
-    *stack = (Buffer*)malloc(sizeof(Buffer));
-    logger_assert(stack == NULL);
-    (*stack)->data[0] = (size_t)start;
-    (*stack)->data[1] = (size_t)tls_init_unique();
+    Buffer* frame = (Buffer*)malloc(sizeof(Buffer));
+    logger_assert(frame == NULL);
+    frame->data[0] = (size_t)start;
+    frame->data[1] = (size_t)tls_init_unique();
+    *stack = frame;
 }
 Buffer* get_stack_frame(uint32_t* start) {
     int end = vector_size(stack_frames);
@@ -31,6 +32,7 @@ Buffer* get_stack_frame(uint32_t* start) {
     return stack_frames[new_frame+1];
 }
 void free_stack_frame(Buffer* stack) {
+    stack--;
     int end = vector_size(stack_frames);
     for (int i = 0; i < end; i++) {
         if (stack_frames[i] == stack) {
