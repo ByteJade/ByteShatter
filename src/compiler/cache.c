@@ -3,6 +3,7 @@
 #include "../tools/logger.h"
 #include "../tools/vector.h"
 #include "../printers/printer_aarch64.h"
+#include <stdint.h>
 #include <sys/mman.h>
 
 Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
@@ -10,7 +11,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
     logger_assert(cache == NULL);
     cache->count = 0;
     cache->count_prev = 0;
-    cache->capacity = size;
+    cache->capacity = size / sizeof(uint32_t);
     cache->blocks = (Block*)vector_init(sizeof(Block), CAP_BIG);
     pthread_mutex_init(&cache->mtx, NULL);
     void* map = mmap(
@@ -29,7 +30,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
 }
 void cache_fini(Cache* cache) {
     if (cache) {
-        munmap((uint8_t*)cache->host - cache->capacity, cache->capacity*2);
+        munmap(cache->host - cache->capacity, cache->capacity*sizeof(uint32_t)*2);
         vector_fini(cache->blocks);
         pthread_mutex_destroy(&cache->mtx);
         free(cache);
