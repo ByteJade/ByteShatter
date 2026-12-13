@@ -57,9 +57,9 @@ int main(int argc, char** argv, char** envp) {
     Elf* elf = (Elf*)file->handler;
     launch(elf->base + elf->head.e_entry);
 
-    handler_fini();
     stack_fini();
     manager_fini();
+    handler_fini();
     debugger_fini();
     return EXIT_SUCCESS;
 }
