@@ -87,7 +87,7 @@ __asm__( // trampoline
     "mov x0, x18\n"
     // delete buffer
     "stp x30, x8, [sp, #-16]!\n"
-    "blr free_stack_frame"
+    "blr free_stack_frame\n"
     "ldp x30, x8, [sp], #16\n"
 
     // return rax
