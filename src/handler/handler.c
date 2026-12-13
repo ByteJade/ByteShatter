@@ -10,6 +10,12 @@
 #include <stdint.h>
 #include <unistd.h>
 
+static struct sigaction sa_trap = {0};
+static struct sigaction sa_sigint  = {0};
+static struct sigaction sa_segv = {0};
+static __thread void* signal_stack = NULL;
+static __thread void* signal_stack_end = NULL;
+
 Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
     Elf* elf = manager_dl_find_object((uint8_t*)pc);
     if (!elf) {
@@ -47,7 +53,28 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     }
     cache_unlock(cache);
 }
+int _handler_setup_stack() {
+    int marker = 0;
+    void* p = (void*)&marker;
+    if (p < signal_stack || p > signal_stack_end) {
+        signal_stack = malloc(STACK_SIZE);
+        signal_stack_end = (char*)signal_stack + STACK_SIZE;
+        logger_assert(signal_stack == NULL);
+        stack_t ss = { signal_stack, 0, STACK_SIZE };
+        sigaltstack(&ss, NULL);
+        marker = 1;
+    }
+    return marker;
+}
+void _handler_free_stack() {
+    free(signal_stack);
+    stack_t ss = {NULL, SS_DISABLE, 0};
+    sigaltstack(&ss, NULL);
+    signal_stack = NULL;
+    signal_stack_end = NULL;
+}
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
+    if (_handler_setup_stack()) return;
     (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
@@ -71,6 +98,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         sc_print_regs_host(sc);
         logger_fatal();
     }
+    _handler_free_stack();
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;
@@ -80,16 +108,13 @@ void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
         _exit(0);
     debugger_step(sc);
 }
-static struct sigaction sa_trap = {0};
-static struct sigaction sa_sigint  = {0};
-static struct sigaction sa_segv = {0};
 void handler_init(void) {
     sa_trap.sa_sigaction = _handler_sigbrk;
     sa_trap.sa_flags = SA_SIGINFO;
     sa_sigint.sa_sigaction = _handler_sigint;
     sa_sigint.sa_flags = SA_SIGINFO;
     sa_segv.sa_sigaction = _handler_sigsegv;
-    sa_segv.sa_flags = SA_SIGINFO | SA_NODEFER;
+    sa_segv.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
     handler_setup_signals();
 }
 void handler_setup_signals(void) {
