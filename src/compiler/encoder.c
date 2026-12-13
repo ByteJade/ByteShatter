@@ -233,7 +233,6 @@ void emit_patch(compiler_t* compiler, X86_64* buf) {
 void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     if (buf->dst.type == IMM) {
         if (buf->type == CALL) {
-            cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
             uint32_t block_id = cache_search(compiler->cache, compiler->guest + buf->dst.imm);
             uint32_t* target = cache_get_address(compiler->cache, block_id);
             if (target) {
@@ -319,8 +318,6 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
     }
 }
 void emit_entry(struct compiler_t* compiler) {
-    if (compiler->flags&NEED_STACK)
-        cache_emit(compiler->cache, ASF|ADD_I | TSP | (31<<5));
     if (compiler->flags&NEED_ENTRY) {
         X86_64* n = next(compiler);
         if (n->type == PUSH) {
@@ -339,8 +336,6 @@ void emit_ret(struct compiler_t* compiler) {
         cache_emit(compiler->cache, ASF|ADD_I | TSP | (29<<5));
         cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 29 | (TSP<<5) | (30<<10));
     } else cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
-    cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
-    cache_emit(compiler->cache, ASF|ADD_I | 0 | (8<<5));
     cache_emit(compiler->cache, RET_R | (30 << 5));
 }
 void emit_jump(uint32_t* dst, uint32_t* target) {
