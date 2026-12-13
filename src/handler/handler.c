@@ -6,6 +6,7 @@
 #include "../printers/printer_aarch64.h"
 #include "../elf/manager.h"
 #include "launcher.h"
+#include <csignal>
 #include <signal.h>
 #include <stdint.h>
 #include <unistd.h>
@@ -100,6 +101,8 @@ void handler_init(void) {
 }
 void handler_fini(void) {
     free(signal_stack);
+    stack_t ss = {NULL, SS_DISABLE, 0};
+    sigaltstack(&ss, NULL);
 }
 void handler_setup_signals(void) {
     sigaction(SIGTRAP, &sa_trap, NULL);
