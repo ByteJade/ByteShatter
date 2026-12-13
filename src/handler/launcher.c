@@ -26,7 +26,7 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
         "mov x4, %5\n"
         "mov x5, %6\n"
         "mov x28, sp\n"
-        "mov x17, %7\n"
+        "mov x18, %7\n"
         "blr %8\n"
         "mov sp, x28\n"
         "mov %0, x8\n"
@@ -38,7 +38,7 @@ void execute_from_context(aarch64_sigcontext* sc, void* address) {
         : "memory",
         "x0", "x1", "x2", "x3", "x4", "x5", // args 1..6
         "x24", "x25", "x26", // sp, lr, stack saves
-        "x17", "x28", "x30" // tls, tsp
+        "x18", "x28", "x30" // tls, tsp
     #else
         "nop\n"
     #endif
