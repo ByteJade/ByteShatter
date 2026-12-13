@@ -13,8 +13,6 @@
 static struct sigaction sa_trap = {0};
 static struct sigaction sa_sigint  = {0};
 static struct sigaction sa_segv = {0};
-static __thread void* signal_stack = NULL;
-static __thread void* signal_stack_end = NULL;
 
 Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
     Elf* elf = manager_dl_find_object((uint8_t*)pc);
@@ -89,7 +87,7 @@ __asm__( // trampoline
     "mov x0, x18\n"
     // delete buffer
     "stp x30, x8, [sp, #-16]!\n"
-    "call free_stack_frame"
+    "blr free_stack_frame"
     "ldp x30, x8, [sp], #16\n"
 
     // return rax
