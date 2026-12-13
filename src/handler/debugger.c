@@ -59,7 +59,9 @@ void debugger_help() {
 void debugger_step(aarch64_sigcontext* sc) {
     if (!enabled) return;
     pthread_mutex_lock(&mut);
-    Cache* cache = manager_dl_find_object((uint8_t*)sc->pc)->cache;
+    Cache* cache = NULL;
+    Elf* elf = manager_dl_find_object((uint8_t*)sc->pc);
+    if (elf) cache = elf->cache;
     int run = 1;
     char line[256];
     char argv[3][64];
