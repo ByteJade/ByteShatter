@@ -6,7 +6,6 @@
 #include "../printers/printer_aarch64.h"
 #include "../elf/manager.h"
 #include "launcher.h"
-#include <csignal>
 #include <signal.h>
 #include <stdint.h>
 #include <unistd.h>
