@@ -8,7 +8,7 @@ typedef struct {
     size_t data[8];
 } Buffer;
 
-Buffer* get_stack_frame(uint32_t* start);
+void* get_stack_frame(uint32_t* start);
 void free_stack_frame(Buffer* stack);
 
 void launcher_init(void);
