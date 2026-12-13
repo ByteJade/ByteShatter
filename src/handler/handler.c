@@ -67,9 +67,9 @@ int _handler_setup_stack() {
     return marker;
 }
 void _handler_free_stack() {
-    free(signal_stack);
     stack_t ss = {NULL, SS_DISABLE, 0};
     sigaltstack(&ss, NULL);
+    free(signal_stack);
     signal_stack = NULL;
     signal_stack_end = NULL;
 }
@@ -99,7 +99,8 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         sc_print_regs_host(sc);
         logger_fatal();
     }
-    if (delete_stack) _handler_free_stack();
+    // TODO: __thread resource manager
+    //if (delete_stack) _handler_free_stack();
 }
 void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;
