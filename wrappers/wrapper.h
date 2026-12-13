@@ -7,11 +7,15 @@
     )
 #define WRAP_VOID_FUNC(func) \
     void my_##func() { \
-        asm volatile("b " #func); \
+        asm volatile( \
+            "mov sp, x28\n" \
+            "b " #func \ 
+        ); \
     }
 #define WRAP_FUNC(func) \
     void my_##func() { \
         asm volatile( \
+            "mov sp, x28\n" \
             "stp x30, x29, [sp, #-16]!\n" \
             "bl " #func "\n" \
             "ldp x30, x29, [sp], #16\n" \
@@ -21,6 +25,7 @@
 #define WRAP_MED_FUNC(func) \
     void my_##func() { \
         asm volatile( \
+            "mov sp, x28\n" \
             "stp x30, x29, [sp, #-16]!\n" \
             "ldp x6, x7, [sp]\n" \
             "bl " #func "\n" \
@@ -31,6 +36,7 @@
 #define WRAP_BIG_FUNC(func) \
     void my_##func() { \
         asm volatile( \
+            "mov sp, x28\n" \
             "mov x24, x30\n" \
             "ldp x25, x26, [sp]\n" \
             "ldp x6, x7, [sp], #16\n" \
