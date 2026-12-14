@@ -4,12 +4,14 @@
 #include "handler.h"
 #include "../elf/stack.h"
 
+#define BUFS 10
+
 typedef struct {
-    size_t data[10];
+    size_t data[BUFS];
 } Buffer;
 
-void* get_stack_frame(uint32_t* start);
-void free_stack_frame(Buffer* stack);
+size_t* get_stack_frame(uint32_t* start);
+void free_stack_frame(size_t* stack);
 
 void launcher_init(void);
 void launcher_fini(void);

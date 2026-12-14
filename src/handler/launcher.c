@@ -19,23 +19,22 @@ void init_stack_frame(Buffer** stack, uint32_t* start) {
     frame->data[1] = (size_t)tls_init_unique();
     *stack = frame;
 }
-void* get_stack_frame(uint32_t* start) {
+size_t* get_stack_frame(uint32_t* start) {
     int end = vector_size(stack_frames);
     for (int i = 0; i < end; i++) {
         if (stack_frames[i] == NULL) {
             init_stack_frame(stack_frames + i, start);
-            return &stack_frames[i]+1;
+            return &stack_frames[i]->data[BUFS];
         }
     }
     int new_frame = vector_push(vector_p(stack_frames));
     init_stack_frame(stack_frames + new_frame, start);
-    return &stack_frames[new_frame]+1;
+    return &stack_frames[new_frame]->data[BUFS];
 }
-void free_stack_frame(Buffer* stack) {
-    stack--;
+void free_stack_frame(size_t* stack) {
     int end = vector_size(stack_frames);
     for (int i = 0; i < end; i++) {
-        if (stack_frames[i] == stack) {
+        if (&stack_frames[i]->data[BUFS] == stack) {
             stack_frames[i] = NULL;
             free(stack);
         }
