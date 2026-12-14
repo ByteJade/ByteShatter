@@ -103,12 +103,12 @@ uint16_t emit_rip(compiler_t* compiler, operand_t* op, uint8_t dst) {
 void emit_address(compiler_t* compiler, uint8_t dst, operand_t* op, X86_64* buf) {
     uint8_t t = op->type;
     if (op->type == (MEM|IMM)) {
-        int full;
         if (buf->prefix == FS) {
-            cache_emit(compiler->cache, ASF|ADD_I | (dst) | (TLS<<5));
-            full = op->imm;
-        } else full = emit_rip(compiler, op, dst);
-        if (full) emit_add_signed(compiler->cache, dst, dst, full, ASF);
+            emit_add_signed(compiler->cache, dst, TLS, op->imm, ASF);
+        } else {
+            int full = emit_rip(compiler, op, dst);
+            if (full) emit_add_signed(compiler->cache, dst, dst, full, ASF);
+        }
     } else if (op->type&IDX) {
         if (t&REG) {
             cache_emit(compiler->cache, ASF|ADD_R | (dst) | (x86_regs[op->reg]<<5) | (op->scale<<10) | (x86_regs[op->idx]<<16));
@@ -140,16 +140,17 @@ void emit_mem(compiler_t* compiler, uint32_t grp, operand_t* op, X86_64* buf, in
     if (op->type == (MEM|REG)) {
         cache_emit(compiler->cache, grp | (x86_regs[op->reg]<<5));
     }  else if (op->type == (MEM|IMM)) {
-        int full;
+        int factor = buf->size/8;
         if (buf->prefix == FS) {
-            if (!fast) cache_emit(compiler->cache, ASF|ADD_I | (SC1R) | (TLS<<5));
-            full = op->imm;
+            cache_emit(compiler->cache, ASF|ADD_I | (SC1R) | (TLS<<5));
+            cache_emit(compiler->cache, grp | ((op->imm/factor) << 10) | (TLS<<5));
         } else {
+            int full;
             if (!fast) full = emit_rip(compiler, op, SC1R);
             else full = (uint64_t)(compiler->guest + op->imm) & 0xFFF;
+            full /= factor;
+            cache_emit(compiler->cache, grp | (full << 10) | (SC1R<<5));
         }
-        full /= buf->size/8;
-        cache_emit(compiler->cache, grp | (full << 10) | (SC1R<<5));
     } else {
         if (!fast) emit_address(compiler, SC1R, op, buf);
         cache_emit(compiler->cache, grp | (SC1R<<5));
@@ -231,6 +232,7 @@ void emit_patch(compiler_t* compiler, X86_64* buf) {
     cache_emit(compiler->cache, buf->type);
 }
 void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
+    cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
     if (buf->dst.type == IMM) {
         if (buf->type == CALL) {
             uint32_t block_id = cache_search(compiler->cache, compiler->guest + buf->dst.imm);

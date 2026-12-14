@@ -24,12 +24,12 @@ void* get_stack_frame(uint32_t* start) {
     for (int i = 0; i < end; i++) {
         if (stack_frames[i] == NULL) {
             init_stack_frame(stack_frames + i, start);
-            return &stack_frames[i]->data[8];
+            return &stack_frames[i]+1;
         }
     }
     int new_frame = vector_push(vector_p(stack_frames));
     init_stack_frame(stack_frames + new_frame, start);
-    return &stack_frames[new_frame]->data[8];
+    return &stack_frames[new_frame]+1;
 }
 void free_stack_frame(Buffer* stack) {
     stack--;

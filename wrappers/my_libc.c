@@ -4,23 +4,8 @@
 
 WRAP_FUNC(exit)
 WRAP_FUNC(_exit)
-//WRAP_FUNC(__libc_start_main)
+WRAP_FUNC(__libc_start_main)
 
-void my___libc_start_main(
-    int (*main) (int, char**, char**),
-    int argc, char** argv,
-    void (*init) (void), void (*fini) (void),
-    void (*rtld_fini) (void), void* stack_end)
-{
-    // if (init) init();
-    printf("main(%i %p)\n", argc, argv);
-    int stat = main(argc, argv, NULL);
-    // if (fini) fini();
-    //if (rtld_fini) rtld_fini();
-    fflush(stdout);
-    printf("exit");
-    _exit(stat);
-}
 // IO
 WRAP_FUNC(puts)
 WRAP_FUNC(putchar)

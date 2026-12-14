@@ -61,26 +61,26 @@ __asm__( // trampoline
 
     // save used registers
     "stp x28, x30, [x18, #-16]!\n"
+    "stp x22, x23, [x18, #-16]!\n"
     "stp x24, x25, [x18, #-16]!\n"
     "stp x26, x27, [x18, #-16]!\n"
     // save trampoline buffer
-    "mov x27, x18\n"
+    "mov x22, x18\n"
     // load target, tls
-    "ldp x24, x25, [x18, #-16]!\n"
-    // set tls
-    "mov x18, x25\n"
+    "ldp x26, x27, [x18, #-16]!\n"
 
     // set tsp
     "mov x28, sp\n"
     // call target
-    "blr x24\n"
+    "blr x26\n"
     // load sp
     "mov sp, x28\n"
 
     // load trampoline buffer
-    "mov x18, x27\n"
+    "mov x18, x22\n"
     "ldp x26, x27, [x18], #16\n"
     "ldp x24, x25, [x18], #16\n"
+    "ldp x22, x23, [x18], #16\n"
     "ldp x28, x30, [x18], #16\n"
 
     // 0 arg
@@ -105,7 +105,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         logger_deb("Found unhandled jump %p", pc);
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         cache_lock(cache);
-        sc->regs[TLS] = (size_t)get_stack_frame(_handler_compile(sc, cache, block_id));
+        sc->regs[18] = (size_t)get_stack_frame(_handler_compile(sc, cache, block_id));
         sc->pc = (uint32_t*)exec;
         cache_unlock(cache);
     } else {

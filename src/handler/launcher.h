@@ -5,7 +5,7 @@
 #include "../elf/stack.h"
 
 typedef struct {
-    size_t data[8];
+    size_t data[10];
 } Buffer;
 
 void* get_stack_frame(uint32_t* start);
