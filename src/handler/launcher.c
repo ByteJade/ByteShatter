@@ -56,51 +56,47 @@ void launcher_fini(void) {
     vector_fini(stack_frames);
 }
 
+__attribute__((naked)) void trampoline(void) {
 #ifdef __aarch64__
-__asm__(
-    ".text\n"
-    ".globl trampoline\n"
-    ".type trampoline, @function\n"
-    "trampoline:\n"
+    __asm__ __volatile__ (
+        // save used registers
+        "stp x28, x30, [x18, #-16]!\n"
+        "stp x22, x23, [x18, #-16]!\n"
+        "stp x24, x25, [x18, #-16]!\n"
+        "stp x26, x27, [x18, #-16]!\n"
+        // save trampoline buffer
+        "mov x22, x18\n"
+        // load target, tls
+        "ldp x26, x27, [x18, #-16]!\n"
 
-    // save used registers
-    "stp x28, x30, [x18, #-16]!\n"
-    "stp x22, x23, [x18, #-16]!\n"
-    "stp x24, x25, [x18, #-16]!\n"
-    "stp x26, x27, [x18, #-16]!\n"
-    // save trampoline buffer
-    "mov x22, x18\n"
-    // load target, tls
-    "ldp x26, x27, [x18, #-16]!\n"
+        // set tsp
+        "mov x28, sp\n"
+        // call target
+        "blr x26\n"
+        // load sp
+        "mov sp, x28\n"
 
-    // set tsp
-    "mov x28, sp\n"
-    // call target
-    "blr x26\n"
-    // load sp
-    "mov sp, x28\n"
+        // load trampoline buffer
+        "mov x18, x22\n"
+        "ldp x26, x27, [x18], #16\n"
+        "ldp x24, x25, [x18], #16\n"
+        "ldp x22, x23, [x18], #16\n"
+        "ldp x28, x30, [x18], #16\n"
 
-    // load trampoline buffer
-    "mov x18, x22\n"
-    "ldp x26, x27, [x18], #16\n"
-    "ldp x24, x25, [x18], #16\n"
-    "ldp x22, x23, [x18], #16\n"
-    "ldp x28, x30, [x18], #16\n"
+        // 0 arg
+        "mov x0, x18\n"
+        // delete buffer
+        "stp x8, x30, [sp, #-16]!\n"
+        "bl free_stack_frame\n"
+        "ldp x8, x30, [sp], #16\n"
 
-    // 0 arg
-    "mov x0, x18\n"
-    // delete buffer
-    "stp x8, x30, [sp, #-16]!\n"
-    "bl free_stack_frame\n"
-    "ldp x8, x30, [sp], #16\n"
-
-    // return rax
-    "mov x0, x8\n"
-    "ret x30\n"
-);
-#else
-void trampoline(void) {}
+        // return rax
+        "mov x0, x8\n"
+        "ret x30\n"
+        : : :
+    );
 #endif
+}
 void launch(Stack* stack, void* address) {
     struct sigaction sa_ignore = {0};
     sa_ignore.sa_handler = SIG_IGN;
@@ -115,7 +111,7 @@ void launch(Stack* stack, void* address) {
         set_program_name(stack);
         logger_deb("Jump to entry");
         void* top = stack_get_top(stack);
-        asm volatile (
+        __asm__ __volatile__ (
         #ifdef __aarch64__
             "mov x2, #0\n"
             "mov sp, %0\n"
