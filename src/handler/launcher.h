@@ -17,7 +17,7 @@ void free_stack_frame(size_t* stack);
 void launcher_init(void);
 void launcher_fini(void);
 
-void exec(void);
+void trampoline(void);
 void launch(Stack* stack, void* address);
 void set_program_name(Stack* stack);
 

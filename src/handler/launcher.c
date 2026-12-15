@@ -56,11 +56,12 @@ void launcher_fini(void) {
     vector_fini(stack_frames);
 }
 
-__asm__( // trampoline
+#ifdef __aarch64__
+__asm__(
     ".text\n"
-    ".globl exec\n"
-    ".type exec, @function\n"
-    "exec:\n"
+    ".globl trampoline\n"
+    ".type trampoline, @function\n"
+    "trampoline:\n"
 
     // save used registers
     "stp x28, x30, [x18, #-16]!\n"
@@ -97,6 +98,9 @@ __asm__( // trampoline
     "mov x0, x8\n"
     "ret x30\n"
 );
+#else
+void trampoline(void) {}
+#endif
 void launch(Stack* stack, void* address) {
     struct sigaction sa_ignore = {0};
     sa_ignore.sa_handler = SIG_IGN;

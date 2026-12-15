@@ -64,7 +64,7 @@ void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
         uint32_t block_id = cache_search(cache, (uint8_t*)pc);
         cache_lock(cache);
         sc->regs[18] = (size_t)get_stack_frame(_handler_compile(sc, cache, block_id));
-        sc->pc = (uint32_t*)exec;
+        sc->pc = (uint32_t*)trampoline;
         cache_unlock(cache);
     } else {
         const char* name;
