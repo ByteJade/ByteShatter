@@ -141,7 +141,7 @@ void emit_mem(compiler_t* compiler, uint32_t grp, operand_t* op, X86_64* buf, in
     grp |= U_GRP;
     if (op->type == (MEM|REG)) {
         cache_emit(cache, grp | (x86_regs[op->reg]<<5));
-    }  else if (op->type == (MEM|IMM)) {
+    } else if (op->type == (MEM|IMM)) {
         int factor = buf->size/8;
         if (buf->prefix == FS) {
             emit_add_signed(cache, SC1R, TLS, op->imm, ASF);
@@ -248,9 +248,9 @@ void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
             }
         } else emit_patch(compiler, buf);
     } else {
-        cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
         if (buf->type == JMP && (compiler->flags&NEED_TAIL))
             cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
+        cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
         uint8_t dst;
         if (buf->dst.type&MEM) {
             emit_mem(compiler, LD_GRP|SC1R, &buf->dst, buf, 0);
