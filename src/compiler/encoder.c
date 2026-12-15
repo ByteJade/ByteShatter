@@ -248,6 +248,7 @@ void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
             }
         } else emit_patch(compiler, buf);
     } else {
+        cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
         if (buf->type == JMP && (compiler->flags&NEED_TAIL))
             cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
         uint8_t dst;
