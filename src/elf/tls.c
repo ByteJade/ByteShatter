@@ -19,24 +19,20 @@ void tls_fini(void) {
 
 size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* fp) {
     logger_log("Request tls (size %li, align %li)", memsize, align);
-    size_t new_size = tls_size + memsize;
-
+    size_t off = align_up(tls_size, align ? align : 1);
+    size_t new_size = off + memsize;
     if (new_size > tls_size) {
-        tls = (char*)realloc(tls, new_size);
-        logger_assert(tls == NULL);
-
-        void* dst = tls + tls_size;
-        (void)fread(dst, 1, filesize, fp);
-        if (filesize != memsize) {
-            memset(dst + filesize, 0,
-                memsize - filesize
-            );
-        }
-
+        tls = realloc(tls, new_size);
+        logger_assert(tls != NULL);
+        // занулить промежуток [tls_size, off) — padding
+        memset(tls + tls_size, 0, new_size - tls_size);
+        void* dst = tls + off;
+        if (filesize) fread(dst, 1, filesize, fp);
+        if (filesize < memsize) memset((char*)dst + filesize, 0, memsize - filesize);
         tls_size = new_size;
     }
     size_t id = vector_push(vector_p(offsets));
-    offsets[id] = tls_size;
+    offsets[id] = off;
     return id;
 }
 size_t tls_get_segment_offset(size_t id) {
