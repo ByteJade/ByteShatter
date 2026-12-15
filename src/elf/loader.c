@@ -167,7 +167,7 @@ Elf* elf_init(const char* filepath) {
             }
         } else if (phdr->p_type == PT_TLS) {
             fseek(fp, phdr->p_offset, SEEK_SET);
-            elf->tls_id = tls_request_segment(phdr->p_filesz, phdr->p_align, fp);
+            elf->tls_id = tls_request_segment(phdr->p_filesz,phdr->p_memsz, phdr->p_align, fp);
             logger_warn("TLS used");
             #ifndef __aarch64__
                 logger_fatal();
