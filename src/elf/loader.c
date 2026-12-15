@@ -53,7 +53,7 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
         Elf64_Rela* rel = rela + i;
         int type = ELF64_R_TYPE(rel->r_info);
         int sym_idx = ELF64_R_SYM(rel->r_info);
-        Elf64_Addr* patch = (Elf64_Addr*)(elf->base + rel->r_offset);
+        Elf64_Addr* patch = (Elf64_Addr*)normalize_address(rel->r_offset, elf->base);
         Elf64_Sym* sym = symtab + sym_idx;
         const char* symname = strtab + sym->st_name;
         switch(type) {
@@ -62,7 +62,7 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
                 *patch = sym->st_value + rel->r_addend;
                 break;
             case R_X86_64_RELATIVE:
-                *patch = (Elf64_Addr)(elf->base + rel->r_addend);
+                *patch = (Elf64_Addr)normalize_address(rel->r_addend, elf->base);
                 break;
             case R_X86_64_DTPMOD64:
                 *patch = elf->tls_id;
@@ -71,7 +71,7 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
                 *patch = sym->st_value + rela->r_addend + tls_get_segment_offset(elf->tls_id);
                 break;
             case R_X86_64_IRELATIVE: {
-                Elf64_Addr (*irel)() = (Elf64_Addr(*)())(elf->base + rel->r_addend);
+                Elf64_Addr (*irel)() = (Elf64_Addr(*)())normalize_address(rel->r_addend, elf->base);;
                 *patch = irel();
             } break;
             case R_X86_64_JUMP_SLOT:
