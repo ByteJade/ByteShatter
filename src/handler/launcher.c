@@ -56,7 +56,7 @@ void launcher_fini(void) {
     vector_fini(stack_frames);
 }
 
-__attribute__((naked)) void trampoline(void) {
+void trampoline(void) {
 #ifdef __aarch64__
     __asm__ __volatile__ (
         // save used registers
