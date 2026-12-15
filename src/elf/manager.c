@@ -205,10 +205,10 @@ void manager_dlclose(Library* lib) {
     if (--lib->refs > 0) return;
     for (int i = 0; i < end; i++) {
         if (libraries[i] == lib) {
-            free((void*)lib->name);
             if (lib->type == GUEST)
                 elf_fini((Elf*)lib->handler);
             else dlclose(lib->handler);
+            free((void*)lib->name);
             free(lib);
             libraries[i] = NULL;
             return;
