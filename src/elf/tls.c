@@ -2,6 +2,7 @@
 #include "../tools/tools.h"
 #include "../tools/logger.h"
 #include "../tools/vector.h"
+#include <pthread.h>
 
 static char* tls = NULL;
 static size_t tls_size = 0;
@@ -52,7 +53,7 @@ void* tls_init_unique(int* inited) {
         unique_tls = (Tcbhead *)(mem + tcb_off);
         unique_tls->tcb = unique_tls;
         unique_tls->dtv = NULL; // TODO: dtv init
-        unique_tls->self = unique_tls;
+        unique_tls->self = pthread_self();
     } else *inited = 0;
     return unique_tls;
 }

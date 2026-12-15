@@ -13,7 +13,7 @@ typedef struct {
 typedef struct {
     void* tcb;
     Dtv* dtv;
-    void* self;
+    size_t self;
     int multiple_threads;
     int gscope_flag;
     size_t sysinfo;

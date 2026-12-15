@@ -4,12 +4,7 @@
 
 WRAP_FUNC(pthread_create)
 WRAP_FUNC(pthread_equal)
-//WRAP_FUNC(pthread_self)
-void my_pthread_self(void) {
-    __asm__ __volatile__(
-        "mov x8, x27\n"
-    );
-}
+WRAP_FUNC(pthread_self)
 WRAP_FUNC(pthread_join)
 WRAP_FUNC(pthread_once)
 WRAP_FUNC(pthread_cancel)
