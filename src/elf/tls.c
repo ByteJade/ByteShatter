@@ -24,11 +24,10 @@ size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* 
     if (new_size > tls_size) {
         tls = realloc(tls, new_size);
         logger_assert(tls != NULL);
-        // занулить промежуток [tls_size, off) — padding
         memset(tls + tls_size, 0, new_size - tls_size);
         void* dst = tls + off;
         if (filesize) fread(dst, 1, filesize, fp);
-        if (filesize < memsize) memset((char*)dst + filesize, 0, memsize - filesize);
+        if (filesize != memsize) memset((char*)dst + filesize, 0, memsize - filesize);
         tls_size = new_size;
     }
     size_t id = vector_push(vector_p(offsets));
