@@ -30,7 +30,8 @@ uint32_t* _handler_compile(
     uint32_t block_id) {
     uint32_t* target =  cache_compile(cache, block_id);
     logger_deb("found patch: %i", block_id);
-    if (block_id == debugger_patch()) debugger_step(sc);
+    if (debugger_singlestep() || block_id == debugger_patch())
+        debugger_step(sc);
     return target;
 }
 

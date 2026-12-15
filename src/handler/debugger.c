@@ -6,9 +6,10 @@
 #include "../elf/manager.h"
 #include <string.h>
 
-int enabled = 0;
-int patch = -1;
-pthread_mutex_t mut;
+static int enabled = 0;
+static int patch = -1;
+static pthread_mutex_t mut;
+static int singlestep = 0;
 
 void debugger_init(void) {
     enabled = 1;
@@ -76,7 +77,7 @@ void debugger_step(aarch64_sigcontext* sc) {
         if (!argc) break;
         switch (*argv[0]) {
             case 's':
-                patch = vector_size(cache->blocks);
+                singlestep = 1;
                 [[fallthrough]];
             case 'e':
                 run = 0;
@@ -120,4 +121,9 @@ int debugger_enabled(void) {
 }
 uint32_t debugger_patch(void) {
     return patch;
+}
+int debugger_singlestep(void) {
+    int ret = singlestep;
+    singlestep = 0;
+    return ret;
 }

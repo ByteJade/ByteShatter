@@ -11,5 +11,6 @@ void debugger_fini(void);
 void debugger_step(aarch64_sigcontext* sc);
 int debugger_enabled(void);
 uint32_t debugger_patch(void);
+int debugger_singlestep(void);
 
 #endif
