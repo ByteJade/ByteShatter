@@ -41,26 +41,24 @@ size_t tls_get_segment_offset(size_t id) {
 void* tls_init_unique(int* inited) {
     if (!unique_tls) {
         *inited = 1;
-        logger_log("Create unique tls (size %li)", tls_size);
-        size_t tcb_off = align_up(tls_size, TCB_ALIGN);
-
-        char *mem = (char*)calloc(1, tcb_off + sizeof(Tcbhead));
+        size_t tls_block_size = align_up(tls_size, 8);
+        char* mem = calloc(1, tls_block_size + sizeof(Tcbhead));
         logger_assert(mem == NULL);
         if (tls_size) memcpy(mem, tls, tls_size);
 
-        unique_tls = (Tcbhead *)(mem + tcb_off);
+        unique_tls = (Tcbhead*)(mem + tls_block_size);
         unique_tls->tcb = unique_tls;
-        unique_tls->dtv = NULL; // TODO: dtv init
+        unique_tls->dtv = NULL;
         unique_tls->self = pthread_self();
     } else *inited = 0;
     return unique_tls;
 }
 
-void tls_fini_unique() {
+void tls_fini_unique(void) {
     if (unique_tls) {
+        size_t tls_block_size = align_up(tls_size, 8);
         logger_log("Delete unique tls (size %li)", tls_size);
-        size_t tcb_off = align_up(tls_size, TCB_ALIGN);
-        free((char*)unique_tls - tcb_off);
+        free((char*)unique_tls - tls_block_size);
         unique_tls = NULL;
     }
 }
