@@ -42,12 +42,13 @@ void* tls_init_unique(int* inited) {
     if (!unique_tls) {
         *inited = 1;
         logger_log("Create unique tls (size %li)", tls_size);
+        size_t tcb_off = align_up(tls_size, TCB_ALIGN);
 
-        char *mem = (char*)calloc(1, tls_size + sizeof(Tcbhead));
+        char *mem = (char*)calloc(1, tcb_off + sizeof(Tcbhead));
         logger_assert(mem == NULL);
         if (tls_size) memcpy(mem, tls, tls_size);
 
-        unique_tls = (Tcbhead *)(mem + tls_size);
+        unique_tls = (Tcbhead *)(mem + tcb_off);
         unique_tls->tcb = unique_tls;
         unique_tls->dtv = NULL; // TODO: dtv init
         unique_tls->self = pthread_self();
@@ -58,7 +59,8 @@ void* tls_init_unique(int* inited) {
 void tls_fini_unique() {
     if (unique_tls) {
         logger_log("Delete unique tls (size %li)", tls_size);
-        free((char*)unique_tls - tls_size);
+        size_t tcb_off = align_up(tls_size, TCB_ALIGN);
+        free((char*)unique_tls - tcb_off);
         unique_tls = NULL;
     }
 }
