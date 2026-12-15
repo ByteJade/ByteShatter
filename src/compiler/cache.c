@@ -25,7 +25,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
     #endif
     cache->host = (uint32_t*)((uint8_t*)map + size);
     *guest = (uint8_t*)map;
-    logger_log("Setup cache: %li bytes", size);
+    logger_log("Setup cache: %li bytes at %p", size, map);
     return cache;
 }
 void cache_fini(Cache* cache) {

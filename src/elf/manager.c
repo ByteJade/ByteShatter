@@ -95,7 +95,7 @@ void* _manager_get_sym(Library* lib, const char* symname) {
             if (sym->st_shndx != SHN_UNDEF && elf->sym_cache[j] == hash) {
                 const char* sym_name = symtab_str + sym->st_name;
                 if (strcmp(sym_name, symname) == 0) {
-                    logger_deb("Found %s in %s\n", symname, lib->name);
+                    logger_deb("Found %s in %s", symname, lib->name);
                     if (ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
                         return (void*)_manage_guest_fastcache(elf, sym->st_value);
                     return dlsym(RTLD_DEFAULT, symname);
