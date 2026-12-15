@@ -235,7 +235,6 @@ void emit_patch(compiler_t* compiler, X86_64* buf) {
     cache_emit(compiler->cache, buf->type);
 }
 void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
-    cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
     if (buf->dst.type == IMM) {
         if (buf->type == CALL) {
             uint32_t block_id = cache_search(compiler->cache, compiler->guest + buf->dst.imm);
@@ -243,16 +242,19 @@ void emit_branch(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
             if (target) {
                 int32_t offset = target - cache_get_host(compiler->cache);
                 cache_emit(compiler->cache, BL | (offset & 0x3FFFFFF));
-            } else cache_emit(compiler->cache, BRK | (block_id<<5));
+            } else {
+                cache_emit(compiler->cache, ASF|ADD_I | 31 | (TSP<<5));
+                cache_emit(compiler->cache, BRK | (block_id<<5));
+            }
         } else emit_patch(compiler, buf);
     } else {
+        if (buf->type == JMP && (compiler->flags&NEED_TAIL))
+            cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
         uint8_t dst;
         if (buf->dst.type&MEM) {
             emit_mem(compiler, LD_GRP|SC1R, &buf->dst, buf, 0);
             dst = SC1R;
         } else dst = x86_regs[buf->dst.reg];
-        if (buf->type == JMP && (compiler->flags&NEED_TAIL))
-            cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
         cache_emit(compiler->cache, opcode | (dst << 5));
     }
 }
