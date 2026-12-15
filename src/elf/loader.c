@@ -26,8 +26,9 @@ void _elf_mmap_base(Elf* elf) {
     min &= ~(PAGE_SIZE - 1);
     max = (max + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
     size_t size = max - min;
-    elf->cache = cache_init(&elf->base, base, size) - min;
+    elf->cache = cache_init(&elf->base, base, size);
     elf->size = size;
+    elf->base -= min;
 }
 void _elf_reloc_relr(Elf* elf, Elf64_Relr* relr, int relrsz) {
     size_t count = relrsz / sizeof(Elf64_Addr);
