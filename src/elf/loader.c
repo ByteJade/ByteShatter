@@ -115,10 +115,10 @@ void _elf_search_symbols(Elf* elf, FILE* fp) {
         for (int i = 0; i < shnum; i++) {
             Elf64_Shdr* shdr = sheads + i;
             if (shdr->sh_type == SHT_DYNSYM) {
-                elf->dynsym = (Elf64_Sym*)(elf->base + shdr->sh_addr);
+                elf->dynsym = (Elf64_Sym*)normalize_address(shdr->sh_addr, elf->base);
                 elf->dynsymsz = shdr->sh_size / shdr->sh_entsize;
                 Elf64_Shdr* strhdr = sheads + shdr->sh_link;
-                elf->symtab = (char*)(elf->base + strhdr->sh_addr);
+                elf->symtab = (char*)normalize_address(strhdr->sh_addr, elf->base);
                 break;
             }
         }
