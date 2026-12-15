@@ -216,15 +216,18 @@ void manager_dlclose(Library* lib) {
     }
 }
 
-Elf* manager_dl_find_object(uint8_t* address) {
+Elf* manager_dl_find_object(uint8_t* address, int host) {
     int end = vector_size(libraries);
     for (int i = 0; i < end; i++) {
         Library* lib = libraries[i];
         if (lib && lib->type == GUEST) {
             Elf* elf = (Elf*)lib->handler;
             uint8_t* base_start = elf->base;
-            // *2 - host area
-            uint8_t* base_end = base_start + elf->size*2;
+            uint8_t* base_end = base_start + elf->size;
+            if (host) {
+                base_start += elf->size;
+                base_end += elf->size;
+            }
             if (address >= base_start && address < base_end)
                 return elf;
         }

@@ -15,7 +15,7 @@ static struct sigaction sa_sigint  = {0};
 static struct sigaction sa_segv = {0};
 
 Cache* _handler_get_cache_safe(uint32_t* pc, int safe) {
-    Elf* elf = manager_dl_find_object((uint8_t*)pc);
+    Elf* elf = manager_dl_find_object((uint8_t*)pc, safe);
     if (!elf) {
         if (safe) {
             logger_err("There is no loaded elf");

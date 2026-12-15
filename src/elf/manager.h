@@ -31,7 +31,7 @@ Library* manager_dlopen(const char* filepath, int flags);
 void manager_dlclose(Library* handle);
 
 /* Find out which guest file contains this address */
-Elf* manager_dl_find_object(uint8_t* address);
+Elf* manager_dl_find_object(uint8_t* address, int host);
 /* Get symbol from file by name */
 uint8_t* manager_dlsym(Library* handle, const char* symname);
 /* Get symbol from noself file by name */
