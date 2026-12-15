@@ -144,8 +144,8 @@ void emit_mem(compiler_t* compiler, uint32_t grp, operand_t* op, X86_64* buf, in
     }  else if (op->type == (MEM|IMM)) {
         int factor = buf->size/8;
         if (buf->prefix == FS) {
-            cache_emit(cache, ASF|ADD_I | (SC1R) | (TLS<<5));
-            cache_emit(cache, grp | ((op->imm/factor) << 10) | (TLS<<5));
+            emit_add_signed(cache, SC1R, TLS, op->imm, ASF);
+            cache_emit(cache, grp | (SC1R<<5));
         } else {
             int full;
             if (!fast) full = emit_rip(compiler, op, SC1R);
