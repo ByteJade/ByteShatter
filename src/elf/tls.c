@@ -23,7 +23,7 @@ size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* 
     size_t new_size = off + memsize;
     if (new_size > tls_size) {
         tls = realloc(tls, new_size);
-        logger_assert(tls != NULL);
+        logger_assert(tls == NULL);
         memset(tls + tls_size, 0, new_size - tls_size);
         void* dst = tls + off;
         if (filesize) fread(dst, 1, filesize, fp);
