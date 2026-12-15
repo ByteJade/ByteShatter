@@ -3,6 +3,7 @@
 #include "handler/debugger.h"
 #include "elf/manager.h"
 #include "elf/stack.h"
+#include "tools/tools.h"
 
 static int start_stack = STACK_SIZE;
 
@@ -56,7 +57,7 @@ int main(int argc, char** argv, char** envp) {
     Library* file = manager_dlopen(argv[guest_argc], RTLD_NOW);
     if (!file) logger_fatal();
     Elf* elf = (Elf*)file->handler;
-    launch(stack, elf->base + elf->head.e_entry);
+    launch(stack, normalize_address(elf->head.e_entry, elf->base ));
 
     stack_fini(stack);
     manager_fini();
