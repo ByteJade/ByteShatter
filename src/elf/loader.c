@@ -157,7 +157,7 @@ Elf* elf_init(const char* filepath) {
     for (int i = 0; i < elf->head.e_phnum; i++) {
         Elf64_Phdr* phdr = elf->pheads + i;
         if (phdr->p_type == PT_LOAD) {
-            uint8_t* dst = elf->base + phdr->p_vaddr;
+            uint8_t* dst = normalize_address(phdr->p_vaddr, elf->base);
             fseek(fp, phdr->p_offset, SEEK_SET);
             (void)fread(dst, 1, phdr->p_filesz, fp);
             if (phdr->p_filesz != phdr->p_memsz) {
@@ -173,7 +173,7 @@ Elf* elf_init(const char* filepath) {
                 logger_fatal();
             #endif
         } else if (phdr->p_type == PT_DYNAMIC) {
-            dyn = (Elf64_Dyn*)(elf->base + phdr->p_vaddr);
+            dyn = (Elf64_Dyn*)normalize_address(phdr->p_vaddr, elf->base);
         }
     }
     _elf_search_symbols(elf, fp);
