@@ -92,7 +92,6 @@ void trampoline(void) {
 
         // return rax
         "mov x0, x8\n"
-        "ret x30\n"
         : : :
     );
 #endif
