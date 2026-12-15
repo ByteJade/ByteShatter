@@ -17,23 +17,26 @@ void tls_fini(void) {
     free(tls);
 }
 
-size_t tls_request_segment(size_t size, size_t align, FILE* fp) {
-    logger_log("Request tls (size %li, align %li)", size, align);
-    if (align == 0) align = 1;
-    size_t off = align_up(tls_size, align);
-    size_t new_size = off + size;
+size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* fp) {
+    logger_log("Request tls (size %li, align %li)", memsize, align);
+    size_t new_size = tls_size + memsize;
 
     if (new_size > tls_size) {
         tls = (char*)realloc(tls, new_size);
         logger_assert(tls == NULL);
 
-        memset(tls + tls_size, 0, new_size - tls_size);
-        (void)fread(tls + off, 1, size, fp);
+        void* dst = tls + tls_size;
+        (void)fread(dst, 1, filesize, fp);
+        if (filesize != memsize) {
+            memset(dst + filesize, 0,
+                memsize - filesize
+            );
+        }
 
         tls_size = new_size;
     }
     size_t id = vector_push(vector_p(offsets));
-    offsets[id] = off;
+    offsets[id] = tls_size;
     return id;
 }
 size_t tls_get_segment_offset(size_t id) {

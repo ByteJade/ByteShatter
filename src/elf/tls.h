@@ -24,7 +24,7 @@ typedef struct {
 void tls_init(void);
 void tls_fini(void);
 
-size_t tls_request_segment(size_t size, size_t align, FILE* fp);
+size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* fp);
 size_t tls_get_segment_offset(size_t id);
 
 void* tls_init_unique(int* inited);
