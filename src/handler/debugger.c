@@ -61,6 +61,7 @@ void debugger_step(aarch64_sigcontext* sc) {
     pthread_mutex_lock(&mut);
     Cache* cache = NULL;
     Elf* elf = manager_dl_find_object((uint8_t*)sc->pc, 1);
+    if (!elf) elf = manager_dl_find_object((uint8_t*)sc->pc, 0);
     if (elf) {
         cache = elf->cache;
     } else logger_warn("debugger not in elf");
