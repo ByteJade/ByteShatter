@@ -112,7 +112,7 @@ int emulate(compiler_t* compiler, X86_64* buf) {
             do_jump = 1;
             [[fallthrough]];
         case CALL: case PUSH: case POP:
-            compiler->flags |= NEED_STACK | NEED_ENTRY;
+            compiler->flags |= NEED_ENTRY;
             break;
         case JO ... JG:
             push_jump(compiler, buf->dst.imm);
@@ -175,8 +175,7 @@ void encode_step(compiler_t* compiler, block_t* block) {
     while (compiler->reader < end) {
         point_t* p = search_point(compiler, compiler->guest);
         if (p) p->host = cache_get_host(compiler->cache);
-        X86_64* buf = skip(compiler);
-        encode(compiler, buf);
+        encode(compiler, skip(compiler));
     };
 }
 void patch_step(compiler_t* compiler) {
@@ -229,8 +228,7 @@ X86_64* next(compiler_t* compiler) {
 }
 X86_64* skip(compiler_t* compiler) {
     X86_64* buf = compiler->buffer + compiler->reader;
-    if (debugger_enabled())
-        print_x86_64(buf);
+    if (debugger_enabled()) print_x86_64(buf);
     compiler->guest += compiler->sizes[compiler->reader];
     compiler->reader++;
     return buf;

@@ -27,7 +27,7 @@ void tls_fini(void);
 size_t tls_request_segment(size_t size, size_t align, FILE* fp);
 size_t tls_get_segment_offset(size_t id);
 
-void* tls_init_unique(void);
+void* tls_init_unique(int* inited);
 void tls_fini_unique(void);
 
 #endif

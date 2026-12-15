@@ -7,6 +7,7 @@
 #define BUFS 10
 
 typedef struct {
+    int tls_inited;
     size_t data[BUFS];
 } Buffer;
 
@@ -16,6 +17,7 @@ void free_stack_frame(size_t* stack);
 void launcher_init(void);
 void launcher_fini(void);
 
+void exec(void);
 void launch(Stack* stack, void* address);
 void set_program_name(Stack* stack);
 

@@ -16,7 +16,7 @@ void init_stack_frame(Buffer** stack, uint32_t* start) {
     Buffer* frame = (Buffer*)malloc(sizeof(Buffer));
     logger_assert(frame == NULL);
     frame->data[0] = (size_t)start;
-    frame->data[1] = (size_t)tls_init_unique();
+    frame->data[1] = (size_t)tls_init_unique(&frame->tls_inited);
     *stack = frame;
 }
 size_t* get_stack_frame(uint32_t* start) {
@@ -34,9 +34,12 @@ size_t* get_stack_frame(uint32_t* start) {
 void free_stack_frame(size_t* stack) {
     int end = vector_size(stack_frames);
     for (int i = 0; i < end; i++) {
-        if (&stack_frames[i]->data[BUFS] == stack) {
+        Buffer* frame = stack_frames[i];
+        if (&frame->data[BUFS] == stack) {
+            if (frame->tls_inited)
+                tls_fini_unique();
             stack_frames[i] = NULL;
-            free(stack);
+            free(frame);
         }
     }
 }
@@ -47,13 +50,53 @@ void launcher_init(void) {
 void launcher_fini(void) {
     int end = vector_size(stack_frames);
     for (int i = 0; i < end; i++) {
-        if (stack_frames[i]) {
-            free(stack_frames[i]);
-        }
+        Buffer* frame = stack_frames[i];
+        if (frame) free(frame);
     }
     vector_fini(stack_frames);
 }
 
+__asm__( // trampoline
+    ".text\n"
+    ".globl exec\n"
+    ".type exec, @function\n"
+    "exec:\n"
+
+    // save used registers
+    "stp x28, x30, [x18, #-16]!\n"
+    "stp x22, x23, [x18, #-16]!\n"
+    "stp x24, x25, [x18, #-16]!\n"
+    "stp x26, x27, [x18, #-16]!\n"
+    // save trampoline buffer
+    "mov x22, x18\n"
+    // load target, tls
+    "ldp x26, x27, [x18, #-16]!\n"
+
+    // set tsp
+    "mov x28, sp\n"
+    // call target
+    "blr x26\n"
+    // load sp
+    "mov sp, x28\n"
+
+    // load trampoline buffer
+    "mov x18, x22\n"
+    "ldp x26, x27, [x18], #16\n"
+    "ldp x24, x25, [x18], #16\n"
+    "ldp x22, x23, [x18], #16\n"
+    "ldp x28, x30, [x18], #16\n"
+
+    // 0 arg
+    "mov x0, x18\n"
+    // delete buffer
+    "stp x8, x30, [sp, #-16]!\n"
+    "bl free_stack_frame\n"
+    "ldp x8, x30, [sp], #16\n"
+
+    // return rax
+    "mov x0, x8\n"
+    "ret x30\n"
+);
 void launch(Stack* stack, void* address) {
     struct sigaction sa_ignore = {0};
     sa_ignore.sa_handler = SIG_IGN;

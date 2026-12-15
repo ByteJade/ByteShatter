@@ -102,25 +102,26 @@ uint16_t emit_rip(compiler_t* compiler, operand_t* op, uint8_t dst) {
 }
 void emit_address(compiler_t* compiler, uint8_t dst, operand_t* op, X86_64* buf) {
     uint8_t t = op->type;
+    Cache* cache = compiler->cache;
     if (op->type == (MEM|IMM)) {
         if (buf->prefix == FS) {
-            emit_add_signed(compiler->cache, dst, TLS, op->imm, ASF);
+            emit_add_signed(cache, dst, TLS, op->imm, ASF);
         } else {
             int full = emit_rip(compiler, op, dst);
-            if (full) emit_add_signed(compiler->cache, dst, dst, full, ASF);
+            if (full) emit_add_signed(cache, dst, dst, full, ASF);
         }
     } else if (op->type&IDX) {
         if (t&REG) {
-            cache_emit(compiler->cache, ASF|ADD_R | (dst) | (x86_regs[op->reg]<<5) | (op->scale<<10) | (x86_regs[op->idx]<<16));
-        } else cache_emit(compiler->cache, ASF|ADD_R | (dst) | (XZR<<5) | (op->scale<<10) | (x86_regs[op->idx]<< 16));
+            cache_emit(cache, ASF|ADD_R | (dst) | (x86_regs[op->reg]<<5) | (op->scale<<10) | (x86_regs[op->idx]<<16));
+        } else cache_emit(cache, ASF|ADD_R | (dst) | (XZR<<5) | (op->scale<<10) | (x86_regs[op->idx]<< 16));
         if ((t&IMM) && op->imm != 0) {
-            emit_add_signed(compiler->cache, dst, dst, op->imm, ASF);
+            emit_add_signed(cache, dst, dst, op->imm, ASF);
         }
     }else {
         if (t&IMM) {
-            emit_add_signed(compiler->cache, dst, x86_regs[op->reg], op->imm, ASF);
+            emit_add_signed(cache, dst, x86_regs[op->reg], op->imm, ASF);
         } else {
-            cache_emit(compiler->cache, ASF|ADD_I | (dst) | (x86_regs[op->reg]<<5));
+            cache_emit(cache, ASF|ADD_I | (dst) | (x86_regs[op->reg]<<5));
         }
     }
 }
@@ -131,37 +132,39 @@ void emit_mem(compiler_t* compiler, uint32_t grp, operand_t* op, X86_64* buf, in
         case 16: grp |= H_GRP; break;
         case 8:  grp |= B_GRP; break;
     }
+    Cache* cache = compiler->cache;
     if (op->type == (MEM|REG|IMM) &&
         op->imm >= -256 && op->imm <= 255) {
-        cache_emit(compiler->cache, grp | ((op->imm&0x1FF)<<12)|(x86_regs[op->reg]<<5));
+        cache_emit(cache, grp | ((op->imm&0x1FF)<<12)|(x86_regs[op->reg]<<5));
         return;
     }
     grp |= U_GRP;
     if (op->type == (MEM|REG)) {
-        cache_emit(compiler->cache, grp | (x86_regs[op->reg]<<5));
+        cache_emit(cache, grp | (x86_regs[op->reg]<<5));
     }  else if (op->type == (MEM|IMM)) {
         int factor = buf->size/8;
         if (buf->prefix == FS) {
-            cache_emit(compiler->cache, ASF|ADD_I | (SC1R) | (TLS<<5));
-            cache_emit(compiler->cache, grp | ((op->imm/factor) << 10) | (TLS<<5));
+            cache_emit(cache, ASF|ADD_I | (SC1R) | (TLS<<5));
+            cache_emit(cache, grp | ((op->imm/factor) << 10) | (TLS<<5));
         } else {
             int full;
             if (!fast) full = emit_rip(compiler, op, SC1R);
             else full = (uint64_t)(compiler->guest + op->imm) & 0xFFF;
             full /= factor;
-            cache_emit(compiler->cache, grp | (full << 10) | (SC1R<<5));
+            cache_emit(cache, grp | (full << 10) | (SC1R<<5));
         }
     } else {
         if (!fast) emit_address(compiler, SC1R, op, buf);
-        cache_emit(compiler->cache, grp | (SC1R<<5));
+        cache_emit(cache, grp | (SC1R<<5));
     }
 }
 void emit_math(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     uint8_t src;
     uint8_t dst;
+    Cache* cache = compiler->cache;
     if (buf->src.type == IMM) {
         if (buf->src.imm) {
-            emit_imm(compiler->cache, buf->src.imm, SC3R);
+            emit_imm(cache, buf->src.imm, SC3R);
             src = SC3R;
         } else src = XZR;
     } else if (buf->src.type == REG) {
@@ -177,24 +180,24 @@ void emit_math(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     
     uint32_t sf = (buf->size == 64) * ASF;
     opcode |= sf;
-    if (buf->type >= XADD) cache_emit(compiler->cache, sf | ADD_I | SC3R | (dst<<5));
+    if (buf->type >= XADD) cache_emit(cache, sf | ADD_I | SC3R | (dst<<5));
     if (buf->type == CMP || buf->type == TEST) {
-        cache_emit(compiler->cache, opcode | XZR | (dst<<5) | (src<<16));
+        cache_emit(cache, opcode | XZR | (dst<<5) | (src<<16));
     } else if (buf->type == NEG) {
-        cache_emit(compiler->cache, opcode | (dst) | (XZR<<5) | (src<<16));
+        cache_emit(cache, opcode | (dst) | (XZR<<5) | (src<<16));
     } else if (buf->type == XCHG) {
-        cache_emit(compiler->cache, opcode | (SC3R) | (dst<<5));
-        cache_emit(compiler->cache, opcode | (dst) | (src<<5));
-        cache_emit(compiler->cache, opcode | (src) | (SC3R<<5));
+        cache_emit(cache, opcode | (SC3R) | (dst<<5));
+        cache_emit(cache, opcode | (dst) | (src<<5));
+        cache_emit(cache, opcode | (src) | (SC3R<<5));
         if (buf->dst.type&MEM) emit_mem(compiler, ST_GRP|dst, &buf->dst, buf, 1);
     }else {
-        cache_emit(compiler->cache, opcode | dst | (dst<<5) | (src<<16));
+        cache_emit(cache, opcode | dst | (dst<<5) | (src<<16));
         if (buf->dst.type&MEM) emit_mem(compiler, ST_GRP|dst, &buf->dst, buf, 1);
         else if (buf->size < 32) {
-            cache_emit(compiler->cache, 0x12000c00 | dst | (dst<<5) | ((buf->size/4-1)<<12));
+            cache_emit(cache, 0x12000c00 | dst | (dst<<5) | ((buf->size/4-1)<<12));
         }
     }
-    if (buf->type >= XADD) cache_emit(compiler->cache, sf | ADD_I | src | (SC3R<<5));
+    if (buf->type >= XADD) cache_emit(cache, sf | ADD_I | src | (SC3R<<5));
 }
 void emit_shift(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     uint8_t src;
@@ -354,6 +357,7 @@ void emit_call(uint32_t* dst, uint32_t* target) {
     __builtin___clear_cache(dst, dst+1);
 }
 void encode(compiler_t* compiler, X86_64* buf) {
+    Cache* cache = compiler->cache;
     switch (buf->type) {
         case MOVZX: emit_mov(compiler, buf, 0); break;
         case MOVSX: emit_mov(compiler, buf, 1); break;
@@ -365,19 +369,19 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case NOT: {
             uint32_t sf = (buf->size == 64) * ASF;
             uint8_t reg = x86_regs[buf->dst.reg];
-            cache_emit(compiler->cache, sf | MOVN_R | reg | (reg<<16));
+            cache_emit(cache, sf | MOVN_R | reg | (reg<<16));
         } break;
         case SUB:
             if (buf->dst.type == REG && buf->src.type == IMM) {
                 uint8_t dst = x86_regs[buf->dst.reg];
-                emit_add_signed(compiler->cache, dst, dst, -buf->src.imm, SIGN|(ASF*(buf->size==64)));
+                emit_add_signed(cache, dst, dst, -buf->src.imm, SIGN|(ASF*(buf->size==64)));
                 break;
             } else emit_math(compiler, buf, SUBS_R);
             break;
         case ADD:
             if (buf->dst.type == REG && buf->src.type == IMM) {
                 uint8_t dst = x86_regs[buf->dst.reg];
-                emit_add_signed(compiler->cache, dst, dst, buf->src.imm, SIGN|(ASF*(buf->size==64)));
+                emit_add_signed(cache, dst, dst, buf->src.imm, SIGN|(ASF*(buf->size==64)));
             } else emit_math(compiler, buf, ADDS_R);
             break;
         case OR: case ADC: case SBB:
@@ -391,33 +395,33 @@ void encode(compiler_t* compiler, X86_64* buf) {
         } break;
         case SETB ... SETG: {
             uint32_t opcode = cset_group[buf->type - SETB];
-            cache_emit(compiler->cache, opcode | x86_regs[buf->dst.reg]);
+            cache_emit(cache, opcode | x86_regs[buf->dst.reg]);
         } break;
         case CMOVB ... CMOVGE: {
             uint32_t opcode = csel_group[buf->type - CMOVB];
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];
             uint32_t sf = ASF * (buf->size == 64);
-            cache_emit(compiler->cache, sf | opcode | dst | (src << 5) | (dst << 16));
+            cache_emit(cache, sf | opcode | dst | (src << 5) | (dst << 16));
         } break;
         case CVTSS2SI: 
         case CVTSD2SI: {
             uint32_t prefix = NSF * (buf->prefix == REPN);
-            cache_emit(compiler->cache, prefix | FCVTZS | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));
+            cache_emit(cache, prefix | FCVTZS | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));
         } break;
         case CVTSI2SD:
         case CVTSI2SS:{
             uint32_t prefix = (ASF|NSF) * (buf->prefix == REPN);
             if (buf->src.type&MEM) {
                 emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
-                cache_emit(compiler->cache, prefix|SCVTF_N | (buf->dst.reg) | (SC1R << 5));
+                cache_emit(cache, prefix|SCVTF_N | (buf->dst.reg) | (SC1R << 5));
             } else {
-                cache_emit(compiler->cache, prefix|SCVTF_N | (buf->dst.reg) | (x86_regs[buf->src.reg]<<5));
+                cache_emit(cache, prefix|SCVTF_N | (buf->dst.reg) | (x86_regs[buf->src.reg]<<5));
             }
         } break;
         case MOVD:
-            if (buf->src.type&XMM) cache_emit(compiler->cache, FMOV_N | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));
-            else cache_emit(compiler->cache, FMOVR_N | (buf->dst.reg) | (x86_regs[buf->src.reg] << 5));
+            if (buf->src.type&XMM) cache_emit(cache, FMOV_N | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));
+            else cache_emit(cache, FMOVR_N | (buf->dst.reg) | (x86_regs[buf->src.reg] << 5));
             break;
         case MOVSD: 
         case MOVQ:
@@ -428,7 +432,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 emit_mem(compiler, STN_GRP|buf->src.reg, &buf->dst, buf, 0);
             else if (buf->src.type & MEM)
                 emit_mem(compiler, LDN_GRP|buf->dst.reg, &buf->src, buf, 0);
-            else cache_emit(compiler->cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
+            else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
         } break;
         case MOVAPD: {
             buf->size = 128;
@@ -437,9 +441,9 @@ void encode(compiler_t* compiler, X86_64* buf) {
             if (buf->dst.type & MEM) {
                 //emit_mem(compiler, ST1_N|src, &buf->dst, buf, 0);
                 emit_address(compiler, SC1R, &buf->dst, buf);
-                cache_emit(compiler->cache, ST1_N | (src) | (SC1R << 5));
+                cache_emit(cache, ST1_N | (src) | (SC1R << 5));
             }else {
-                cache_emit(compiler->cache, MOV_N | (buf->dst.reg) | (src << 5) | (src << 16));
+                cache_emit(cache, MOV_N | (buf->dst.reg) | (src << 5) | (src << 16));
             }
         } break;
         case IDIV: {
@@ -449,9 +453,9 @@ void encode(compiler_t* compiler, X86_64* buf) {
             } else src = x86_regs[buf->src.reg];
             uint8_t dst = x86_regs[buf->dst.reg];
             uint32_t sf = ASF * (buf->size == 64);
-            cache_emit(compiler->cache, sf|ADD_I | SC1R | (dst<<5));
-            cache_emit(compiler->cache, sf|SDIV_R | (src<<16) | (SC1R<<5) | (dst));
-            cache_emit(compiler->cache, sf|MSUB_R | (src<<16) | (SC1R<<10) | (dst << 5) | 2);
+            cache_emit(cache, sf|ADD_I | SC1R | (dst<<5));
+            cache_emit(cache, sf|SDIV_R | (src<<16) | (SC1R<<5) | (dst));
+            cache_emit(cache, sf|MSUB_R | (src<<16) | (SC1R<<10) | (dst << 5) | 2);
         } break;
         case IMUL: {
             uint8_t src = SC2R;
@@ -460,11 +464,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
             } else src = x86_regs[buf->src.reg];
             if (buf->dst.type == REG) {
-                cache_emit(compiler->cache, SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
-                cache_emit(compiler->cache, 0x9360FC00 | 2 | (8 << 5));
+                cache_emit(cache, SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
+                cache_emit(cache, 0x9360FC00 | 2 | (8 << 5));
             } else {
-                emit_imm(compiler->cache, buf->dst.imm, SC1R);
-                cache_emit(compiler->cache, SMUL_R | (SC1R<<16) | (XZR << 10) | (src<<5) | dst);
+                emit_imm(cache, buf->dst.imm, SC1R);
+                cache_emit(cache, SMUL_R | (SC1R<<16) | (XZR << 10) | (src<<5) | dst);
             }
         } break;
         case TEST: emit_math(compiler, buf, ANDS_R); break;
@@ -481,8 +485,8 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case RET: emit_ret(compiler); break;
         case JO ... JG: emit_patch(compiler, buf); break;
         case CLTQ: case CLTD:
-            cache_emit(compiler->cache, SBFM | (31 << 10) | (x86_regs[RAX] << 5) | x86_regs[RAX]);
-            if (buf->type == CLTD) cache_emit(compiler->cache, 0x937ffc00 | (x86_regs[RAX] << 5) | x86_regs[RDX]); // asr x2, x8, #63
+            cache_emit(cache, SBFM | (31 << 10) | (x86_regs[RAX] << 5) | x86_regs[RAX]);
+            if (buf->type == CLTD) cache_emit(cache, 0x937ffc00 | (x86_regs[RAX] << 5) | x86_regs[RDX]); // asr x2, x8, #63
             break;
         default:
             logger_err("Unknown encode: %i", buf->type);

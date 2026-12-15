@@ -24,7 +24,7 @@ Stack* stack_init(size_t size) {
     return stack;
 }
 void stack_fini(Stack* stack) {
-    munmap(stack->stack_base, stack->stack_size);
+    free(stack->stack_base);
     free(stack);
 }
 

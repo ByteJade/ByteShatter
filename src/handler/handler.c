@@ -51,49 +51,7 @@ void _handler_sigbrk(int sig, siginfo_t* info, void* ucontext) {
     }
     cache_unlock(cache);
 }
-size_t exec(void);
 
-__asm__( // trampoline
-    ".text\n"
-    ".globl exec\n"
-    ".type exec, @function\n"
-    "exec:\n"
-
-    // save used registers
-    "stp x28, x30, [x18, #-16]!\n"
-    "stp x22, x23, [x18, #-16]!\n"
-    "stp x24, x25, [x18, #-16]!\n"
-    "stp x26, x27, [x18, #-16]!\n"
-    // save trampoline buffer
-    "mov x22, x18\n"
-    // load target, tls
-    "ldp x26, x27, [x18, #-16]!\n"
-
-    // set tsp
-    "mov x28, sp\n"
-    // call target
-    "blr x26\n"
-    // load sp
-    "mov sp, x28\n"
-
-    // load trampoline buffer
-    "mov x18, x22\n"
-    "ldp x26, x27, [x18], #16\n"
-    "ldp x24, x25, [x18], #16\n"
-    "ldp x22, x23, [x18], #16\n"
-    "ldp x28, x30, [x18], #16\n"
-
-    // 0 arg
-    "mov x0, x18\n"
-    // delete buffer
-    "stp x8, x30, [sp, #-16]!\n"
-    "bl free_stack_frame\n"
-    "ldp x8, x30, [sp], #16\n"
-
-    // return rax
-    "mov x0, x8\n"
-    "ret x30\n"
-);
 void _handler_sigsegv(int sig, siginfo_t* info, void* ucontext) {
     (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
