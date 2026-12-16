@@ -120,6 +120,7 @@ WRAP_FUNC(isatty)
 
 WRAP_FUNC(mmap)
 WRAP_FUNC(munmap)
+WRAP_FUNC(getpagesize)
 
 typedef struct {
     unsigned int gp_offset;

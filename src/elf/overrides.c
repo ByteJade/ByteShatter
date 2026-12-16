@@ -20,6 +20,9 @@ char* my_realpath(const char *path, char *resolved_path) {
     }
     return realpath(path, resolved_path);
 }
+int my__dl_find_object(void) {
+    return -1;
+}
 
 void* overrides_dlsym(const char* symname) {
     if (strcmp(symname, "dlsym") == 0) {
@@ -32,6 +35,8 @@ void* overrides_dlsym(const char* symname) {
         return ftop manager_dlerror;
     } else if (strcmp(symname, "realpath") == 0) {
         return ftop my_realpath;
+    } else if (strcmp(symname, "_dl_find_object") == 0) {
+        return ftop my__dl_find_object;
     } else if (strcmp(symname, "__tls_get_addr") == 0) {
         return ftop unique__tls_get_addr;
     }
