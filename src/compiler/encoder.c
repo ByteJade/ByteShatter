@@ -422,6 +422,9 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 cache_emit(cache, prefix|SCVTF_N | (buf->dst.reg) | (x86_regs[buf->src.reg]<<5));
             }
         } break;
+        case PUNPCKLQDQ: {
+            cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
+        } break;
         case MOVD:
             if (buf->src.type&XMM) cache_emit(cache, FMOV_N | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));
             else cache_emit(cache, FMOVR_N | (buf->dst.reg) | (x86_regs[buf->src.reg] << 5));

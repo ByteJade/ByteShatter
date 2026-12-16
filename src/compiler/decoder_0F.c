@@ -92,6 +92,10 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = DIVSS;
             decode_r_rm_XMM(compiler, buf,1);
             break;
+        case 0x6C:
+            buf->type = PUNPCKLQDQ;
+            decode_r_rm_XMM(compiler, buf,1);
+            break;
         case 0x6E:
             buf->type = MOVD;
             decode_r_rm_XMM(compiler, buf,0);
