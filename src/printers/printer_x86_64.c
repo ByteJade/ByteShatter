@@ -147,13 +147,12 @@ void print_x86_64(X86_64* buf) {
         const char** prefix = s_prefixes;
         for (int i = 0; *prefix; i++) {
             if (buf->prefix == c_prefixes[i]) {
-                printf("%s", *prefix);
+                printf("%s ", *prefix);
                 break;
             }
             prefix++;
         }
     }
-    if (buf->prefix == LOCK) printf("lock ");
     printf(BLUE_COLOR "%s " GREEN_COLOR, instr_types[buf->type]);
     if (buf->dst.type) {
         print_op(buf, &buf->dst);
