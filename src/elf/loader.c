@@ -52,12 +52,28 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
     char* strtab = (char*)elf_tag_get(elf->dyntag, DT_STRTAB, elf->base);
     for (size_t i = 0; i < relasz / sizeof(Elf64_Rela); i++) {
         Elf64_Rela* rel = rela + i;
-        int type = ELF64_R_TYPE(rel->r_info);
-        int sym_idx = ELF64_R_SYM(rel->r_info);
         Elf64_Addr* patch = (Elf64_Addr*)normalize_address(rel->r_offset, elf->base);
-        Elf64_Sym* sym = symtab + sym_idx;
+        Elf64_Sym* sym = symtab + ELF64_R_SYM(rel->r_info);
         const char* symname = strtab + sym->st_name;
-        switch(type) {
+        switch(ELF64_R_TYPE(rel->r_info)) {
+            case R_X86_64_JUMP_SLOT:
+            case R_X86_64_GLOB_DAT: {
+                size_t end = vector_size(elf->functions);
+                for (size_t i = 0; i < end; i++) {
+                    if (elf->functions[i].dst == (uint8_t*)patch) {
+                        elf->functions[i].name = symname;
+                        break;
+                    }
+                }
+            } break;
+        }
+    }
+    for (size_t i = 0; i < relasz / sizeof(Elf64_Rela); i++) {
+        Elf64_Rela* rel = rela + i;
+        Elf64_Addr* patch = (Elf64_Addr*)normalize_address(rel->r_offset, elf->base);
+        Elf64_Sym* sym = symtab + ELF64_R_SYM(rel->r_info);
+        const char* symname = strtab + sym->st_name;
+        switch(ELF64_R_TYPE(rel->r_info)) {
             case R_X86_64_NONE: break;
             case R_X86_64_64:
                 *patch = sym->st_value + rel->r_addend;
@@ -75,15 +91,7 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
                 Elf64_Addr (*irel)() = (Elf64_Addr(*)())normalize_address(rel->r_addend, elf->base);
                 *patch = irel();
             } break;
-            case R_X86_64_JUMP_SLOT: {
-                size_t end = vector_size(elf->functions);
-                for (size_t i = 0; i < end; i++) {
-                    if (elf->functions[i].dst == (uint8_t*)patch) {
-                        elf->functions[i].name = symname;
-                        break;
-                    }
-                }
-            } [[fallthrough]];
+            case R_X86_64_JUMP_SLOT:
             case R_X86_64_GLOB_DAT: {
                 if (ELF64_ST_BIND(sym->st_info) == STB_WEAK) {
                     *patch = 0;
@@ -236,6 +244,7 @@ void elf_fini(Elf* elf) {
         }
     }
     if (elf) {
+        vector_fini(elf->functions);
         cache_fini(elf->cache);
         free(elf->sym_cache);
         free(elf->pheads);
