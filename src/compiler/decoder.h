@@ -58,7 +58,7 @@ enum Types {
     SETS, SETNS, SETP, SETPO,
     SETL, SETGE, SETLE, SETG,
 
-    XADD,
+    XADD, CPUID
 };
 
 enum prefixes {

@@ -114,6 +114,9 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = SETO + (byte&0xF);
             decode_rm(compiler, &buf->dst, fetch8(compiler), buf->rex);
             break;
+        case 0xA2:
+            buf->type = CPUID;
+            break;
         case 0xAF:
             buf->type = IMUL;
             decode_r_rm(compiler, buf);

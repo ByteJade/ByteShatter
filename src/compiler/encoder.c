@@ -482,6 +482,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case SHL:
         case SAL: emit_shift(compiler, buf, LSL_R); break;
         case SAR: emit_shift(compiler, buf, ASR_R); break;
+        case CPUID: // TODO?
         case EBR: case NOP: case HLT: case LEAVE: break;
         case JMP: emit_branch(compiler, buf, BR); break;
         case CALL: emit_branch(compiler, buf, BLR); break;
