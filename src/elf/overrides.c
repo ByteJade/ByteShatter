@@ -1,5 +1,6 @@
 #include "overrides.h"
 #include "manager.h"
+#include "tls.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -31,6 +32,9 @@ void* overrides_dlsym(const char* symname) {
         return ftop manager_dlerror;
     } else if (strcmp(symname, "realpath") == 0) {
         return ftop my_realpath;
+    } else if (strcmp(symname, "__tls_get_addr") == 0) {
+        return ftop unique__tls_get_addr;
     }
+    
     return NULL;
 }

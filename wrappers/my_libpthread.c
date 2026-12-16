@@ -10,6 +10,8 @@ WRAP_FUNC(pthread_once)
 WRAP_FUNC(pthread_cancel)
 WRAP_FUNC(pthread_sigmask)
 WRAP_FUNC(pthread_setspecific)
+WRAP_FUNC(pthread_getspecific)
+WRAP_FUNC(pthread_key_create)
 
 WRAP_FUNC(pthread_cond_init)
 WRAP_FUNC(pthread_cond_destroy)

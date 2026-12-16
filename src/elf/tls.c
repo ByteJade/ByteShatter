@@ -6,14 +6,15 @@
 
 static char* tls = NULL;
 static size_t tls_size = 0;
-static size_t* offsets = NULL;
 __thread Tcbhead* unique_tls = NULL;
+Dtv dtv;
 
 void tls_init(void) {
-    offsets = vector_init(sizeof(size_t), CAP_MIN);
+    dtv.generation = 0;
+    dtv.modules = vector_init(sizeof(size_t), CAP_MIN);
 }
 void tls_fini(void) {
-    vector_fini(offsets);
+    vector_fini(dtv.modules);
     free(tls);
 }
 
@@ -30,12 +31,13 @@ size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* 
         if (filesize != memsize) memset((char*)dst + filesize, 0, memsize - filesize);
         tls_size = new_size;
     }
-    size_t id = vector_push(vector_p(offsets));
-    offsets[id] = off;
+    dtv.generation++;
+    size_t id = vector_push(vector_p(dtv.modules));
+    dtv.modules[id] = off;
     return id;
 }
 size_t tls_get_segment_offset(size_t id) {
-    return offsets[id];
+    return dtv.modules[id];
 }
 
 void* tls_init_unique(int* inited) {
@@ -49,7 +51,7 @@ void* tls_init_unique(int* inited) {
 
         unique_tls = (Tcbhead*)(mem + tls_block_size);
         unique_tls->tcb = unique_tls;
-        unique_tls->dtv = NULL;
+        unique_tls->dtv = &dtv;
         unique_tls->self = pthread_self();
     } else *inited = 0;
     return unique_tls;
@@ -62,4 +64,13 @@ void tls_fini_unique(void) {
         free((char*)unique_tls - tls_block_size);
         unique_tls = NULL;
     }
+}
+
+void *unique__tls_get_addr(tls_index *ti) {
+    if (ti->ti_module > dtv.generation) {
+        logger_err("__tls_get_addr bad id");
+        return NULL;
+    }
+    char *module_base = (char *)dtv.modules[ti->ti_module];
+    return module_base + ti->ti_offset;
 }

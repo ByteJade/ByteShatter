@@ -4,6 +4,7 @@
 
 WRAP_FUNC(exit)
 WRAP_FUNC(_exit)
+WRAP_FUNC(abort)
 WRAP_FUNC(__libc_start_main)
 
 // IO
@@ -116,6 +117,9 @@ WRAP_FUNC(fork)
 WRAP_FUNC(rand)
 WRAP_FUNC(srand)
 WRAP_FUNC(isatty)
+
+WRAP_FUNC(mmap)
+WRAP_FUNC(munmap)
 
 typedef struct {
     unsigned int gp_offset;

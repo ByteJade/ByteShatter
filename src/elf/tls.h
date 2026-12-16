@@ -7,8 +7,12 @@
 #define TLC_ALIGN 8
 
 typedef struct {
+    unsigned long int ti_module;
+    unsigned long int ti_offset;
+} tls_index;
+typedef struct {
     unsigned long generation;
-    char* modules[];
+    size_t* modules;
 } Dtv;
 typedef struct {
     void* tcb;
@@ -29,5 +33,7 @@ size_t tls_get_segment_offset(size_t id);
 
 void* tls_init_unique(int* inited);
 void tls_fini_unique(void);
+
+void *unique__tls_get_addr(tls_index *ti);
 
 #endif
