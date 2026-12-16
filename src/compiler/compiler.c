@@ -235,6 +235,8 @@ X86_64* next(compiler_t* compiler) {
 }
 X86_64* skip(compiler_t* compiler) {
     X86_64* buf = compiler->buffer + compiler->reader;
+    compiler->guest += compiler->sizes[compiler->reader];
+    compiler->reader++;
     if (debugger_enabled()) {
         print_x86_64(buf);
         if (buf->type == CALL && buf->dst.type == IMM) {
@@ -242,7 +244,5 @@ X86_64* skip(compiler_t* compiler) {
             if (name) printf("\t<%s@plt>\n", name);
         }
     }
-    compiler->guest += compiler->sizes[compiler->reader];
-    compiler->reader++;
     return buf;
 }
