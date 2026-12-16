@@ -117,7 +117,7 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
                 }
             } break;
             default:
-                logger_err("Unknown RELA %i", type);
+                logger_err("Unknown RELA %i", ELF64_R_TYPE(rel->r_info));
                 allright = 0;
         }
     }
