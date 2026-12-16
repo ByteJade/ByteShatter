@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define TCB_ALIGN 64
+#define TLC_ALIGN 8
 
 typedef struct {
     unsigned long generation;

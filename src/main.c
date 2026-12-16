@@ -57,7 +57,7 @@ int main(int argc, char** argv, char** envp) {
     Library* file = manager_dlopen(argv[guest_argc], RTLD_NOW);
     if (!file) logger_fatal();
     Elf* elf = (Elf*)file->handler;
-    launch(stack, normalize_address(elf->head.e_entry, elf->base ));
+    launch(stack, normalize_address(elf->head.e_entry, elf->base));
 
     stack_fini(stack);
     manager_fini();

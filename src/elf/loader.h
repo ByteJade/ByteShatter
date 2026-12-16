@@ -5,6 +5,12 @@
 #include <stdlib.h>
 
 typedef struct {
+    uint8_t* src;
+    uint8_t* dst;
+    const char* name;
+} Plt;
+
+typedef struct {
     Elf64_Ehdr head;
     Elf64_Phdr* pheads;
     struct _Cache* cache;
@@ -15,6 +21,10 @@ typedef struct {
     size_t dynsymsz;
     char* symtab;
 
+    Plt* functions;
+    uint8_t* plt;
+    size_t pltsz;
+    
     uint8_t* base;
     size_t size;
     size_t tls_id;

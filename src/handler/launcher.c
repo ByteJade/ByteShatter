@@ -108,7 +108,7 @@ void launch(Stack* stack, void* address) {
     if (pid == 0) {
         handler_setup_signals();
         set_program_name(stack);
-        logger_deb("Jump to entry");
+        logger_deb("Jump to entry %p", address);
         void* top = stack_get_top(stack);
         __asm__ __volatile__ (
         #ifdef __aarch64__

@@ -20,6 +20,12 @@ static const char* my_prefixes[PREF_C] = {
     "../lib/my_",
     "my_",
 };
+#define NORET_C 3
+static const char* noret[NORET_C] = {
+    "exit",
+    "abort",
+    "_exit",
+};
 
 typedef struct {
     const char* symname;
@@ -216,6 +222,25 @@ void manager_dlclose(Library* lib) {
     }
 }
 
+int manager_is_noret(const char* name) {
+    if (!name) return 0;
+    for (int i = 0; i < NORET_C; i++) {
+        if (strcmp(name, noret[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+const char* manager_dl_get_plt(uint8_t* address) {
+    Elf* elf = manager_dl_find_object(address, 0);
+    int end = vector_size(elf->functions);
+    for (int i = 0; i < end; i++) {
+        if (elf->functions[i].src == address) {
+            return elf->functions[i].name;
+        }
+    }
+    return NULL;
+}
 Elf* manager_dl_find_object(uint8_t* address, int host) {
     int end = vector_size(libraries);
     for (int i = 0; i < end; i++) {

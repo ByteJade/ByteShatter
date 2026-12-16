@@ -3,6 +3,7 @@
 #include "cache.h"
 #include "../tools/vector.h"
 #include "../tools/logger.h"
+#include "../elf/manager.h"
 #include "../handler/debugger.h"
 #include "../printers/printer_x86_64.h"
 #include <stdint.h>
@@ -111,7 +112,13 @@ int emulate(compiler_t* compiler, X86_64* buf) {
         case RET:
             do_jump = 1;
             [[fallthrough]];
-        case CALL: case PUSH: case POP:
+        case CALL:
+            if (buf->dst.type == IMM) {
+                const char* name = manager_dl_get_plt(compiler->guest);
+                if (manager_is_noret(name)) do_jump = 1;
+            }
+            [[fallthrough]];
+        case PUSH: case POP:
             compiler->flags |= NEED_ENTRY;
             break;
         case JO ... JG:
@@ -228,7 +235,13 @@ X86_64* next(compiler_t* compiler) {
 }
 X86_64* skip(compiler_t* compiler) {
     X86_64* buf = compiler->buffer + compiler->reader;
-    if (debugger_enabled()) print_x86_64(buf);
+    if (debugger_enabled()) {
+        print_x86_64(buf);
+        if (buf->type == CALL && buf->dst.type == IMM) {
+            const char* name = manager_dl_get_plt(compiler->guest);
+            if (name) printf("\t%s>\n", name);
+        }
+    }
     compiler->guest += compiler->sizes[compiler->reader];
     compiler->reader++;
     return buf;

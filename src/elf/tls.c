@@ -41,7 +41,8 @@ size_t tls_get_segment_offset(size_t id) {
 void* tls_init_unique(int* inited) {
     if (!unique_tls) {
         *inited = 1;
-        size_t tls_block_size = align_up(tls_size, 8);
+        logger_log("Create unique tls (size %li)", tls_size);
+        size_t tls_block_size = align_up(tls_size, TLC_ALIGN);
         char* mem = calloc(1, tls_block_size + sizeof(Tcbhead));
         logger_assert(mem == NULL);
         if (tls_size) memcpy(mem, tls, tls_size);
@@ -56,7 +57,7 @@ void* tls_init_unique(int* inited) {
 
 void tls_fini_unique(void) {
     if (unique_tls) {
-        size_t tls_block_size = align_up(tls_size, 8);
+        size_t tls_block_size = align_up(tls_size, TLC_ALIGN);
         logger_log("Delete unique tls (size %li)", tls_size);
         free((char*)unique_tls - tls_block_size);
         unique_tls = NULL;

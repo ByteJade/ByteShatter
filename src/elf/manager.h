@@ -30,6 +30,8 @@ Library* manager_dlopen(const char* filepath, int flags);
 /* Сlose the file if there are no dependencies left */
 void manager_dlclose(Library* handle);
 
+int manager_is_noret(const char* name);
+const char* manager_dl_get_plt(uint8_t* address);
 /* Find out which guest file contains this address */
 Elf* manager_dl_find_object(uint8_t* address, int host);
 /* Get symbol from file by name */

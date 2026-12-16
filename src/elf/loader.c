@@ -4,6 +4,7 @@
 #include "../compiler/cache.h"
 #include "../tools/tools.h"
 #include "../tools/logger.h"
+#include "../tools/vector.h"
 #include <stdint.h>
 
 void _elf_mmap_base(Elf* elf) {
@@ -23,8 +24,8 @@ void _elf_mmap_base(Elf* elf) {
         logger_warn("Non-PIE file");
         base = (uint8_t*)min;
     }
-    min &= ~(PAGE_SIZE - 1);
-    max = (max + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+    min = align_down(min, PAGE_SIZE);
+    max = align_up(max, PAGE_SIZE);
     size_t size = max - min;
     elf->cache = cache_init(&elf->base, base, size);
     elf->size = size;
@@ -68,13 +69,21 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
                 *patch = elf->tls_id;
                 break;
             case R_X86_64_TPOFF64:
-                *patch = sym->st_value + rela->r_addend + tls_get_segment_offset(elf->tls_id);
+                *patch = sym->st_value + rel->r_addend + tls_get_segment_offset(elf->tls_id);
                 break;
             case R_X86_64_IRELATIVE: {
-                Elf64_Addr (*irel)() = (Elf64_Addr(*)())normalize_address(rel->r_addend, elf->base);;
+                Elf64_Addr (*irel)() = (Elf64_Addr(*)())normalize_address(rel->r_addend, elf->base);
                 *patch = irel();
             } break;
-            case R_X86_64_JUMP_SLOT:
+            case R_X86_64_JUMP_SLOT: {
+                size_t end = vector_size(elf->functions);
+                for (size_t i = 0; i < end; i++) {
+                    if (elf->functions[i].dst == (uint8_t*)patch) {
+                        elf->functions[i].name = symname;
+                        break;
+                    }
+                }
+            } [[fallthrough]];
             case R_X86_64_GLOB_DAT: {
                 if (ELF64_ST_BIND(sym->st_info) == STB_WEAK) {
                     *patch = 0;
@@ -112,6 +121,10 @@ void _elf_search_symbols(Elf* elf, FILE* fp) {
     logger_assert(sheads == NULL);
     fseek(fp, elf->head.e_shoff, SEEK_SET);
     if (fread(sheads, sizeof(Elf64_Shdr), shnum, fp)) {
+        Elf64_Shdr *shstr_hdr = &sheads[elf->head.e_shstrndx];
+        char *shstr = malloc(shstr_hdr->sh_size);
+        fseek(fp, shstr_hdr->sh_offset, SEEK_SET);
+        (void)fread(shstr, 1, shstr_hdr->sh_size, fp);
         for (int i = 0; i < shnum; i++) {
             Elf64_Shdr* shdr = sheads + i;
             if (shdr->sh_type == SHT_DYNSYM) {
@@ -119,7 +132,9 @@ void _elf_search_symbols(Elf* elf, FILE* fp) {
                 elf->dynsymsz = shdr->sh_size / shdr->sh_entsize;
                 Elf64_Shdr* strhdr = sheads + shdr->sh_link;
                 elf->symtab = (char*)normalize_address(strhdr->sh_addr, elf->base);
-                break;
+            } else if (strcmp(shstr + shdr->sh_name, ".plt") == 0) {
+                elf->plt = normalize_address(shdr->sh_addr, elf->base);
+                elf->pltsz = shdr->sh_size;
             }
         }
         if (elf->symtab && elf->dynsym) {
@@ -132,6 +147,21 @@ void _elf_search_symbols(Elf* elf, FILE* fp) {
                 elf->sym_cache[j] = get_hash(sym_name);
             }
         } else logger_warn("Elf: Symbols undefined\n");
+        free(shstr);
+    }
+    if (!elf->plt) {
+        logger_err("Cannot find plt section");
+        logger_fatal();
+    } else {
+        elf->functions = vector_init(sizeof(Plt), CAP_MIN);
+        for (size_t i = 0; i < elf->pltsz; i+=16) {
+            uint8_t* src = elf->plt + i;
+            if (src[0] == 0xff && src[1] == 0x25) {
+                size_t id = vector_push(vector_p(elf->functions));
+                elf->functions[id].src = src;
+                elf->functions[id].dst = src+6 + *(uint32_t*)(src+2);
+            }
+        }
     }
     free(sheads);
 }
