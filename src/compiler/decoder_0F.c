@@ -7,9 +7,10 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0x01: {
             uint8_t modrm = fetch8(compiler);
             buf->type = NOP;
-            if ((modrm >> 6) == 3) {
-                fetch8(compiler); // XGETBV, XSETBV, SWAPGS, RDTSCP, CLAC, STAC
-            } // SGDT m, SIDT m, LGDT m, LIDT m, SMSW r/m16, -, LMSW r/m16, INVLPG m
+            if ((modrm >> 6) != 3) {
+                // SGDT m, SIDT m, LGDT m, LIDT m, SMSW r/m16, -, LMSW r/m16, INVLPG m
+                goto error;
+            } // XGETBV, XSETBV, SWAPGS, RDTSCP, CLAC, STAC
         } break;
         case 0x05:
             buf->type = SYSCALL;
@@ -152,7 +153,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = XADD;
             decode_rm_r(compiler, buf);
             break;
-        default:
+        default: error:
             logger_err("Unknown instruction: 0x0F 0x%X", byte);
             logger_fatal();
     }
