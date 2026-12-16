@@ -76,13 +76,16 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
         switch(ELF64_R_TYPE(rel->r_info)) {
             case R_X86_64_NONE: break;
             case R_X86_64_64:
-                *patch = sym->st_value + rel->r_addend;
+                *patch = (size_t)elf->base + sym->st_value + rel->r_addend;
                 break;
             case R_X86_64_RELATIVE:
                 *patch = (Elf64_Addr)normalize_address(rel->r_addend, elf->base);
                 break;
             case R_X86_64_DTPMOD64:
                 *patch = elf->tls_id;
+                break;
+            case R_X86_64_DTPOFF64:
+                *patch = sym->st_value + rel->r_addend;
                 break;
             case R_X86_64_TPOFF64:
                 *patch = sym->st_value + rel->r_addend + tls_get_segment_offset(elf->tls_id);

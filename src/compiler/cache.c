@@ -30,6 +30,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
 }
 void cache_fini(Cache* cache) {
     if (cache) {
+        // TODO: save to file
         munmap(cache->host - cache->capacity, cache->capacity*sizeof(uint32_t)*2);
         vector_fini(cache->blocks);
         pthread_mutex_destroy(&cache->mtx);

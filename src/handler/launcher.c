@@ -128,9 +128,9 @@ void launch(Stack* stack, void* address) {
     } else if (pid > 0) {
         int status;
         waitpid(pid, &status, 0);
-        if (WIFEXITED(status))
+        if (WIFEXITED(status)) {
             logger_deb("Success exit with code: %i", WEXITSTATUS(status));
-        else {
+        } else {
             logger_err("Something goes wrong");
             logger_fatal();
         }
