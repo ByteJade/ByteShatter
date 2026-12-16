@@ -13,6 +13,8 @@ WRAP_FUNC(pthread_getspecific)
 WRAP_FUNC(pthread_key_create)
 WRAP_FUNC(pthread_key_delete)
 
+WRAP_FUNC(pthread_rwlock_rdlock)
+
 WRAP_FUNC(pthread_cond_init)
 WRAP_FUNC(pthread_cond_destroy)
 WRAP_FUNC(pthread_cond_wait)
