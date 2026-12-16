@@ -76,6 +76,27 @@ const char* regs8[] = {
 const char* scale[] = {
     "", "* 2 ", "* 4 ", "* 8 ",
 };
+const char* s_prefixes[] = {
+    "CS",
+    "DS",
+    "FS",
+    "GS",
+    "OS",
+    "LOCK",
+    "REPN",
+    "REPE",
+    NULL
+};
+int c_prefixes[] = {
+    CS,
+    DS,
+    FS,
+    GS,
+    OS,
+    LOCK,
+    REPN,
+    REPE,
+};
 void print_imm(int64_t imm) {
     if (imm >= 0) printf("+ %lx ", imm);
     else printf("- %lx ",(~imm) + 1);
@@ -121,8 +142,17 @@ void print_op(X86_64* buf, operand_t* op) {
         }
     }
 }
-
 void print_x86_64(X86_64* buf) {
+    if (buf->prefix) {
+        const char** prefix = s_prefixes;
+        for (int i = 0; *prefix; i++) {
+            if (buf->prefix == c_prefixes[i]) {
+                printf("%s", *prefix);
+                break;
+            }
+            prefix++;
+        }
+    }
     if (buf->prefix == LOCK) printf("lock ");
     printf(BLUE_COLOR "%s " GREEN_COLOR, instr_types[buf->type]);
     if (buf->dst.type) {

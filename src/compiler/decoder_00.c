@@ -121,6 +121,13 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->src.type = IMM;
             fetch_imm(compiler, buf);
             break;
+        case 0xAB:
+            buf->type = STOS;
+            buf->dst.type = REG|MEM;
+            buf->dst.reg = RDI;
+            buf->src.type = REG;
+            buf->src.reg = RAX;
+            break;
         case 0xB0 ... 0xB7:
             buf->size = 8;
             [[fallthrough]];
