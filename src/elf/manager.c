@@ -258,15 +258,17 @@ Elf* manager_dl_find_object(uint8_t* address, int host) {
 }
 uint8_t* manager_dlsym(Library* lib, const char* symname) {
     if (lib != RTLD_DEFAULT && lib != RTLD_NEXT) {
-        return (uint8_t*)_manager_get_sym(lib, symname);
-    }
-    size_t end = vector_size(libraries);
-    for (size_t i = 0; i < end; i++) {
-        if (libraries[i]) {
-            void* sym = _manager_get_sym(libraries[i], symname);
-            if (sym) {
-                if (lib == RTLD_NEXT) lib = (Library*)RTLD_DEFAULT;
-                else return (uint8_t*)sym;
+        uint8_t* addr = _manager_get_sym(lib, symname);
+        if (addr) return addr;
+    } else {
+        size_t end = vector_size(libraries);
+        for (size_t i = 0; i < end; i++) {
+            if (libraries[i]) {
+                void* sym = _manager_get_sym(libraries[i], symname);
+                if (sym) {
+                    if (lib == RTLD_NEXT) lib = (Library*)RTLD_DEFAULT;
+                    else return (uint8_t*)sym;
+                }
             }
         }
     }
