@@ -47,7 +47,7 @@ const char* instr_types[] = {
     "sets", "setns", "setp", "setpo",
     "setl", "setge", "setle", "setg",
 
-    "xadd", "cpuid", "punpcklqdq",
+    "xadd", "cpuid", "punpcklqdq", "stos"
 };
 const char* regs64[] = {
     "rax", "rcx", "rdx", "rbx",
