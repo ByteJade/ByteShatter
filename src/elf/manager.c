@@ -108,9 +108,11 @@ void* _manager_get_sym(Library* lib, const char* symname) {
                 }
             }
         }
-    } else if (lib->type == NATIVE) {
+    }
+    void* sym = dlsym(RTLD_DEFAULT, symname);
+    if (sym) {
         logger_warn("Using native symbol: %s", symname);
-        return dlsym(lib->handler, symname);
+        return sym;
     }
     error = "No such symbol";
     return NULL;
