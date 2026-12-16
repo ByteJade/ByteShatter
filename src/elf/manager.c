@@ -109,11 +109,6 @@ void* _manager_get_sym(Library* lib, const char* symname) {
             }
         }
     }
-    void* sym = dlsym(RTLD_DEFAULT, symname);
-    if (sym) {
-        logger_warn("Using native symbol: %s", symname);
-        return sym;
-    }
     error = "No such symbol";
     return NULL;
 }
@@ -274,6 +269,11 @@ uint8_t* manager_dlsym(Library* lib, const char* symname) {
                 else return (uint8_t*)sym;
             }
         }
+    }
+    void* sym = dlsym(RTLD_DEFAULT, symname);
+    if (sym) {
+        logger_warn("Using native symbol: %s", symname);
+        return sym;
     }
     return NULL;
 }
