@@ -62,6 +62,8 @@ enum Types {
 };
 
 enum prefixes {
+    CS = 0x2E,
+    DS = 0x3E,
     FS = 0x64,
     GS = 0x65,
     OS = 0x66,

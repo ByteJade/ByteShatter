@@ -131,15 +131,11 @@ void decode_r_rm_XMM(compiler_t* compiler, X86_64* buf, int xmm) {
     if (xmm && (buf->src.type == REG)) buf->src.type |= XMM;
     if (buf->prefix == REPN) buf->type++;
 }
-
-void decode(compiler_t* compiler, X86_64* buf) {
-    buf->prefix = 0;
-    buf->reverse = 0;
-    buf->dst.type = NONE;
-    buf->src.type = NONE;
+uint8_t decode_prefix(compiler_t* compiler, X86_64* buf) {
     uint8_t byte = fetch8(compiler);
     if ((byte >= FS && byte <= OS) ||
-    (byte >= LOCK && byte <= REPE)) {
+    (byte >= LOCK && byte <= REPE) ||
+    byte == DS || byte == CS) {
         buf->prefix = byte;
         byte = fetch8(compiler);
     }
@@ -147,6 +143,15 @@ void decode(compiler_t* compiler, X86_64* buf) {
         buf->rex = byte & 0xF;
         byte = fetch8(compiler);
     } else buf->rex = 0;
+    return byte;
+}
+
+void decode(compiler_t* compiler, X86_64* buf) {
+    buf->prefix = 0;
+    buf->reverse = 0;
+    buf->dst.type = NONE;
+    buf->src.type = NONE;
+    uint8_t byte = decode_prefix(compiler, buf);
     if (buf->rex&8) buf->size = 64;
     else buf->size = 32;
     if (byte != 0x0F) decode_00(compiler, buf, byte);
