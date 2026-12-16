@@ -4,6 +4,13 @@
 
 void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
     switch (byte) {
+        case 0x01: {
+            uint8_t modrm = fetch8(compiler);
+            buf->type = NOP;
+            if ((modrm >> 6) == 3) {
+                fetch8(compiler); // XGETBV, XSETBV, SWAPGS, RDTSCP, CLAC, STAC
+            } // SGDT m, SIDT m, LGDT m, LIDT m, SMSW r/m16, -, LMSW r/m16, INVLPG m
+        } break;
         case 0x05:
             buf->type = SYSCALL;
             break;
