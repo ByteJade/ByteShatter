@@ -114,7 +114,7 @@ int emulate(compiler_t* compiler, X86_64* buf) {
             [[fallthrough]];
         case CALL:
             if (buf->dst.type == IMM) {
-                const char* name = manager_dl_get_plt(compiler->guest);
+                const char* name = manager_dl_get_plt(compiler->guest + buf->dst.imm);
                 if (manager_is_noret(name)) do_jump = 1;
             }
             [[fallthrough]];
@@ -238,7 +238,7 @@ X86_64* skip(compiler_t* compiler) {
     if (debugger_enabled()) {
         print_x86_64(buf);
         if (buf->type == CALL && buf->dst.type == IMM) {
-            const char* name = manager_dl_get_plt(compiler->guest);
+            const char* name = manager_dl_get_plt(compiler->guest + buf->dst.imm);
             if (name) printf("\t%s>\n", name);
         }
     }
