@@ -239,7 +239,7 @@ X86_64* skip(compiler_t* compiler) {
         print_x86_64(buf);
         if (buf->type == CALL && buf->dst.type == IMM) {
             const char* name = manager_dl_get_plt(compiler->guest + buf->dst.imm);
-            if (name) printf("\t%s>\n", name);
+            if (name) printf("\t<%s@plt>\n", name);
         }
     }
     compiler->guest += compiler->sizes[compiler->reader];

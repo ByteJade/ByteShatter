@@ -7,12 +7,15 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0x05:
             buf->type = SYSCALL;
             break;
+        case 0xae: // incsspq
+            fetch8(compiler);
+            [[fallthrough]];
         case 0x0B: // UD2
             buf->type = NOP;
             break;
         case 0x1E:
             buf->type = EBR;
-            fetch8(compiler);
+            fetch8(compiler); // rdsspq - c8, ebr - fa
             break;
         case 0x10:
             buf->type = MOVSS;
