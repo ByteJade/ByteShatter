@@ -127,8 +127,8 @@ void sc_print_flags(aarch64_sigcontext* sc) {
 }
 void sc_print_regs_host(aarch64_sigcontext* sc) {
     printf("pc: %p\n", sc->pc);
+    printf("sp: %lX\n", sc->sp);
     for (int i = 0; i < 31; i++) {
         printf("X%i: %lX\n", i, sc->regs[i]);
     }
-    printf("sp: %lX\n", sc->sp);
 }
