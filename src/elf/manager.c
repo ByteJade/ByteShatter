@@ -104,7 +104,7 @@ void* _manager_get_sym(Library* lib, const char* symname) {
                     logger_deb("Found %s in %s", symname, lib->name);
                     if (ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
                         return (void*)_manage_guest_fastcache(elf, sym->st_value);
-                    return dlsym(RTLD_DEFAULT, symname);
+                    return normalize_address(sym->st_value, elf->base);
                 }
             }
         }
