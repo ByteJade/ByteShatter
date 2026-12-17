@@ -9,10 +9,11 @@ static int start_stack = STACK_SIZE;
 
 [[noreturn]] void usage(void) {
     printf("Usage: shatter <args> \"file\" <file_args>\n");
-    printf("\t--debugger : initialize debugger\n");
+    printf("\t--debugger       : initialize debugger\n");
+    printf("\t--compatibility  : enable lazy binding and disable unstable code\n");
     printf("\t--preload <path> : load library by path or name\n");
     printf("\t--logger <level> : set logger level\n");
-    printf("\t--stack <scale> : set stack size as 1MB * scale\n");
+    printf("\t--stack <scale>  : set stack size as 1MB * scale\n");
     exit(EXIT_SUCCESS);
 }
 
@@ -26,6 +27,9 @@ int parce_argv(int argc, char** argv) {
         switch (com) {
             case 'd':
                 debugger_init();
+                break;
+            case 'c':
+                manager_lazy_binding();
                 break;
             case 'p':
                 manager_dlopen(argv[++argp], RTLD_NOW | RTLD_GLOBAL);

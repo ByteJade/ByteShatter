@@ -34,6 +34,7 @@ typedef struct {
 
 static Library** libraries = NULL;
 static const char* error = NULL;
+static int lazy_binding = 0;
 
 static int _manager_patch_library(struct dl_phdr_info* info, size_t size, void* data) {
     (void)size;
@@ -75,11 +76,10 @@ static int _manager_patch_library(struct dl_phdr_info* info, size_t size, void* 
     }
     return 0;
 }
-void* _manage_guest_fastcache(Elf* elf, size_t symbol) {
+void* _manager_guest_fastcache(Elf* elf, uint8_t* symbol) {
     Cache* cache = elf->cache;
-    uint8_t* guest = normalize_address(symbol, elf->base);
     cache_lock(cache);
-    uint32_t block_id = cache_search(cache, guest);
+    uint32_t block_id = cache_search(cache, symbol);
     uint32_t* dst = cache_compile(cache, block_id);
     cache_unlock(cache);
     return dst;
@@ -102,9 +102,10 @@ void* _manager_get_sym(Library* lib, const char* symname) {
                 const char* sym_name = symtab_str + sym->st_name;
                 if (strcmp(sym_name, symname) == 0) {
                     logger_deb("Found %s in %s", symname, lib->name);
-                    if (ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
-                        return (void*)_manage_guest_fastcache(elf, sym->st_value);
-                    return normalize_address(sym->st_value, elf->base);
+                    uint8_t* symbol = normalize_address(sym->st_value, elf->base);
+                    if (!lazy_binding && ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
+                        return _manager_guest_fastcache(elf, symbol);
+                    return symbol;
                 }
             }
         }
@@ -155,6 +156,9 @@ void* _manager_try_dlopen(const char* filepath, FileType* type) {
         }
     }
     return handler;
+}
+void manager_lazy_binding(void) {
+    lazy_binding = 1;
 }
 
 void manager_init(void) {

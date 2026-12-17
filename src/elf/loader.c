@@ -167,6 +167,9 @@ void _elf_search_symbols(Elf* elf, FILE* fp) {
         elf->functions = vector_init(sizeof(Plt), CAP_MIN);
         for (size_t i = 0; i < elf->pltsz; i+=16) {
             uint8_t* src = elf->plt + i;
+            #ifdef __aarch64__
+            _manager_guest_fastcache(elf, src);
+            #endif
             if (src[0] == 0xff && src[1] == 0x25) {
                 size_t id = vector_push(vector_p(elf->functions));
                 elf->functions[id].src = src;

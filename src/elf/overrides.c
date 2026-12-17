@@ -1,6 +1,7 @@
 #include "overrides.h"
 #include "manager.h"
 #include "tls.h"
+#include "../tools/logger.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -21,6 +22,7 @@ char* my_realpath(const char *path, char *resolved_path) {
     return realpath(path, resolved_path);
 }
 int my__dl_find_object(void) {
+    logger_err("TODO: _dl_find_objec");
     return -1;
 }
 

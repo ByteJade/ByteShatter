@@ -2,6 +2,7 @@
 #include "my_libc.c"
 
 WRAP_FUNC(pthread_create)
+WRAP_FUNC(pthread_detach)
 WRAP_FUNC(pthread_equal)
 WRAP_FUNC(pthread_self)
 WRAP_FUNC(pthread_join)
@@ -14,6 +15,7 @@ WRAP_FUNC(pthread_key_create)
 WRAP_FUNC(pthread_key_delete)
 
 WRAP_FUNC(pthread_rwlock_rdlock)
+WRAP_FUNC(pthread_rwlock_unlock)
 
 WRAP_FUNC(pthread_cond_init)
 WRAP_FUNC(pthread_cond_destroy)

@@ -20,6 +20,10 @@ typedef struct {
     void* handler;
 } Library;
 
+/* Compile guest block */
+void* _manager_guest_fastcache(Elf* elf, uint8_t* symbol);
+/* Enable lazy binding */
+void manager_lazy_binding(void);
 /* Initializes the file manager */
 void manager_init(void);
 /* Destroys the file manager */
