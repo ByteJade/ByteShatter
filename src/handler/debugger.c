@@ -4,6 +4,7 @@
 #include "../compiler/cache.h"
 #include "../elf/manager.h"
 #include <string.h>
+#include <unistd.h>
 
 static int enabled = 0;
 static int patch = -1;
@@ -82,7 +83,7 @@ void debugger_step(aarch64_sigcontext* sc) {
                 run = 0;
                 break;
             case 'q':
-                exit(EXIT_SUCCESS);
+                _exit(EXIT_SUCCESS);
                 break;
             case 'f':
                 sc_print_flags(sc);
