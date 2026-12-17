@@ -12,7 +12,7 @@ static int singlestep = 0;
 
 void debugger_init(void) {
     enabled = 1;
-    patch = 0;
+    singlestep = 1;
 }
 void debugger_fini(void) {
     enabled = 0;
