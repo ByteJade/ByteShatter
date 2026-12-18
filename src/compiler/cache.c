@@ -12,7 +12,7 @@ Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
     Cache* cache = (Cache*)((uint8_t*)g + size);
     uint32_t* h = (uint32_t*)((uint8_t*)cache + sizeof(Cache));
     #ifdef __aarch64__
-    mprotect(c, size, PROT_HOST); // host - executable
+    mprotect(cache, size, PROT_HOST); // host - executable
     #else
     mprotect(g, size, PROT_HOST); // guest - executable
     #endif
