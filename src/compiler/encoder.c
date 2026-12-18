@@ -376,11 +376,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
         } break;
         case INC: {
             uint8_t dst = x86_regs[buf->dst.reg];
-            emit_add_signed(cache, dst, dst, 1, SIGN|(ASF*(buf->size==64)));
+            cache_emit(cache, ASF|ADDS_I | dst | (dst << 5) | (1 << 10));
         } break;
         case DEC: {
             uint8_t dst = x86_regs[buf->dst.reg];
-            emit_add_signed(cache, dst, dst, -1, SIGN|(ASF*(buf->size==64)));
+            cache_emit(cache, ASF|SUBS_I | dst | (dst << 5) | (1 << 10));
         } break;
         case SUB:
             if (buf->dst.type == REG && buf->src.type == IMM) {
@@ -433,10 +433,10 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PUNPCKLQDQ: {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
-        case CMPS: { // TODO: REP, REPN
+        case CMPS: { // TODO: REPE, REPN
             emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
             emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
-            cache_emit(cache, ASF|SUBS_R| XZR | (SC1R << 5) | (SC2R << 16));
+            cache_emit(cache, ASF|SUB_R| XZR | (SC1R << 5) | (SC2R << 16));
             cache_emit(cache, ASF|ADD_I | buf->dst.reg | (buf->dst.reg<<5) | ((buf->size/8)<<10));
             cache_emit(cache, ASF|ADD_I | buf->src.reg | (buf->src.reg<<5) | ((buf->size/8)<<10));
         } break;
@@ -447,8 +447,12 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ASF|ADD_I | buf->src.reg | (buf->src.reg<<5) | ((buf->size/8)<<10));
         } break;
         case STOS: {
+            uint32_t* src = cache->host;
             emit_mem(compiler, ST_GRP|buf->src.reg, &buf->dst, buf, 0);
             cache_emit(cache, ASF|ADD_I | buf->dst.reg | (buf->dst.reg<<5) | ((buf->size/8)<<10));
+            cache_emit(cache, ASF|SUBS_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
+            uint32_t* cur = cache->host;
+            cache_emit(cache, BNE | (cur-src));
         } break;
         case MOVD:
             if (buf->src.type&XMM) cache_emit(cache, FMOV_N | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));

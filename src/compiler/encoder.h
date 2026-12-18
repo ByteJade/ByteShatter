@@ -19,14 +19,13 @@ extern const uint8_t x86_regs[];
 #define MOVK_I 0x72800000
 
 #define ADD_R 0x0B000000
-#define ADDS_R 0x2B000000
+#define ADDS_R ADD_R | SIGN
 #define SUB_R 0x4B000000
-#define SUBS_R 0x6B000000
-
+#define SUBS_R SUB_R | SIGN
 #define ADD_I 0x11000000
-#define ADDS_I 0x31000000
+#define ADDS_I ADD_I | SIGN
 #define SUB_I 0x51000000
-#define SUBS_I 0x71000000
+#define SUBS_I SUB_I | SIGN
 
 #define AND_R 0x0A000000
 #define ADC_R 0x1A000000
