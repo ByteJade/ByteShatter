@@ -418,9 +418,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PUNPCKLQDQ: {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
-        case CMPS:
-        case MOVS:
-        case STOS: {
+        case STOS ... CMPS: { // TODO: SCAS
             size_t prev = cache->count;
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];
@@ -430,7 +428,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
                 if (buf->type == CMPS) {
                     emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
-                    cache_emit(cache, ASF|SUB_R| XZR | (SC1R << 5) | (SC2R << 16));
+                    cache_emit(cache, ASF|SUB_R| XZR | (SC2R << 5) | (SC1R << 16));
                 } else {
                     emit_mem(compiler, ST_GRP|SC1R, &buf->dst, buf, 0);
                 }
