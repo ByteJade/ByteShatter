@@ -111,12 +111,10 @@ extern const uint8_t x86_regs[];
 #define CSETAE 0x1a9f37e0 // csinc w0, wzr, wzr, cc
 #define CSETE  0x1a9f17e0 // csinc w0, wzr, wzr, ne
 #define CSETNE 0x1a9f07e0 // csinc w0, wzr, wzr, eq
-
-#define CSETBE 0x1a9f97e0 // csinc w0, wzr, wzr, ls
-#define CSETA  0x1a9f87e0 // csinc w0, wzr, wzr, hi
+#define CSETA 0x1a9f97e0 // csinc w0, wzr, wzr, ls
+#define CSETBE  0x1a9f87e0 // csinc w0, wzr, wzr, hi
 #define CSETS  0x1a9f57e0 // csinc w0, wzr, wzr, pl
 #define CSETNS 0x1a9f47e0 // csinc w0, wzr, wzr, mi
-
 #define CSETL  0x1a9fa7e0 // csinc w0, wzr, wzr, ge
 #define CSETGE 0x1a9fb7e0 // csinc w0, wzr, wzr, lt
 #define CSETLE 0x1a9fc7e0 // csinc w0, wzr, wzr, gt
