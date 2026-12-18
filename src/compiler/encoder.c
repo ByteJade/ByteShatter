@@ -453,12 +453,12 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case STOS: {
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];
-            uint32_t* prev = cache->host;
+            size_t prev = cache->count;
             emit_mem(compiler, ST_GRP|src, &buf->dst, buf, 0);
             cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
             if (buf->prefix == REPE) {
                 cache_emit(cache, ASF|SUBS_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
-                uint32_t* cur = cache->host;
+                size_t cur = cache->count;
                 cache_emit(cache, BNE | (cur-prev));
             }
         } break;
