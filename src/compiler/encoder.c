@@ -376,11 +376,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
         } break;
         case INC: {
             uint8_t dst = x86_regs[buf->dst.reg];
-            emit_add_signed(cache, dst, dst, 1, ASF*(buf->size==64));
+            emit_add_signed(cache, dst, dst, 1, SIGN|(ASF*(buf->size==64)));
         } break;
         case DEC: {
             uint8_t dst = x86_regs[buf->dst.reg];
-            emit_add_signed(cache, dst, dst, -1, ASF*(buf->size==64));
+            emit_add_signed(cache, dst, dst, -1, SIGN|(ASF*(buf->size==64)));
         } break;
         case SUB:
             if (buf->dst.type == REG && buf->src.type == IMM) {
