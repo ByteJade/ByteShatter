@@ -458,7 +458,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
             if (buf->prefix == REPE) {
                 cache_emit(cache, ASF|SUBS_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
-                int delta = cache->count- prev;
+                int delta = prev - cache->count;
                 cache_emit(cache, BNE | ((delta & 0x7FFFF) << 5));
             }
         } break;
