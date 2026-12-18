@@ -82,8 +82,7 @@ void _handler_sigint(int sig, siginfo_t* info, void* ucontext) {
     (void)sig; (void)info;
     ucontext_t* ctx = (ucontext_t*)ucontext;
     aarch64_sigcontext* sc = (aarch64_sigcontext*)&ctx->uc_mcontext;
-    if (!debugger_enabled())
-        _exit(EXIT_SUCCESS);
+    if (!debugger_enabled()) _exit(EXIT_SUCCESS);
     debugger_step(sc);
 }
 void handler_init(void) {

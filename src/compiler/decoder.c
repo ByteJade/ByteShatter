@@ -131,12 +131,19 @@ void decode_r_rm_XMM(compiler_t* compiler, X86_64* buf, int xmm) {
     if (xmm && (buf->src.type == REG)) buf->src.type |= XMM;
     if (buf->prefix == REPN) buf->type++;
 }
+int is_legacy_prefix(uint8_t byte) {
+    switch (byte) {
+        case FS ... AS:
+        case LOCK ... REPE:
+        case DS ... DS:
+            return 1;
+    }
+    return 0;
+}
 uint8_t decode_prefix(compiler_t* compiler, X86_64* buf) {
     uint8_t byte = fetch8(compiler);
-    if ((byte >= FS && byte <= OS) ||
-    (byte >= LOCK && byte <= REPE) ||
-    byte == DS || byte == CS) {
-        buf->prefix = byte;
+    while (is_legacy_prefix(byte)) {
+        buf->prefix = byte; // TODO: bitmask
         byte = fetch8(compiler);
     }
     if ((byte&0xF0) == 0x40) {

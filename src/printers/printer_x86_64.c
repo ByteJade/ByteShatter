@@ -48,7 +48,7 @@ const char* instr_types[] = {
     "sets", "setns", "setp", "setpo",
     "setl", "setge", "setle", "setg",
 
-    "xadd", "cpuid", "punpcklqdq",
+    "xadd", "cpuid", "punpcklqdq", "cmps",
 };
 const char* regs64[] = {
     "rax", "rcx", "rdx", "rbx",
@@ -83,6 +83,7 @@ const char* s_prefixes[] = {
     "FS",
     "GS",
     "OS",
+    "AS",
     "LOCK",
     "REPN",
     "REPE",
@@ -94,6 +95,7 @@ int c_prefixes[] = {
     FS,
     GS,
     OS,
+    AS,
     LOCK,
     REPN,
     REPE,

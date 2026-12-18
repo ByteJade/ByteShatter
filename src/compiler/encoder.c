@@ -425,6 +425,13 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PUNPCKLQDQ: {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
+        case CMPS: { // TODO: REP, REPN
+            emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
+            emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
+            cache_emit(cache, ASF|SUBS_R| XZR | (SC1R << 5) | (SC2R << 16));
+            cache_emit(cache, ASF|ADD_I | buf->dst.reg | (buf->dst.reg<<5) | ((buf->size/8)<<10));
+            cache_emit(cache, ASF|ADD_I | buf->src.reg | (buf->src.reg<<5) | ((buf->size/8)<<10));
+        } break;
         case MOVS: {
             emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
             emit_mem(compiler, ST_GRP|SC1R, &buf->dst, buf, 0);

@@ -130,6 +130,10 @@ void launch(Stack* stack, void* address) {
         waitpid(pid, &status, 0);
         if (WIFEXITED(status)) {
             logger_deb("Success exit with code: %i", WEXITSTATUS(status));
+            if (WEXITSTATUS(status) == EXIT_FAILURE) {
+                logger_warn("EXIT_FAILURE");
+                exit(EXIT_FAILURE);
+            }
         } else {
             logger_err("Something goes wrong");
             logger_fatal();

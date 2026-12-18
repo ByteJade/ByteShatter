@@ -121,6 +121,16 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->src.type = REG|MEM;
             buf->src.reg = RSI;
             break;
+        case 0xA6:
+            buf->size = 8;
+            [[fallthrough]];
+        case 0xA7:
+            buf->type = CMPS;
+            buf->dst.type = REG|MEM;
+            buf->dst.reg = RDI;
+            buf->src.type = REG|MEM;
+            buf->src.reg = RSI;
+            break;
         case 0xA8:
             buf->size = 8;
             [[fallthrough]];
