@@ -315,34 +315,18 @@ void emit_pop(compiler_t* compiler, X86_64* buf) {
         X86_64* n = next(compiler);
         if (n->type == POP && n->dst.type == REG) {
             skip(compiler);
-            if (next(compiler)->type == RET)
-                cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | dst | (TSP<<5));
-            else {
-                uint8_t dst1 = x86_regs[n->dst.reg];
-                cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | dst | (TSP<<5) | (dst1<<10));
-            }
-        }else if (n->type != RET) cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | dst | (TSP<<5));
+            uint8_t dst1 = x86_regs[n->dst.reg];
+            cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | dst | (TSP<<5) | (dst1<<10));
+        } else cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | dst | (TSP<<5));
     }
 }
 void emit_entry(struct compiler_t* compiler) {
     if (compiler->flags&NEED_ENTRY) {
-        X86_64* n = next(compiler);
-        if (n->type == PUSH) {
-            skip(compiler);
-            uint8_t dst1 = emit_pre_push(compiler, n, 1);
-            cache_emit(compiler->cache, ASF|STP_PRE | ((-16&0x3FE)<<12) | dst1 | (TSP<<5) | (30<<10));
-        }else cache_emit(compiler->cache, MSF|STR_PRE | ((-8&0x1FF)<<12) | (TSP<<5) | 30);
+        cache_emit(compiler->cache, MSF|STR_PRE | ((-8&0x1FF)<<12) | (TSP<<5) | 30);
     }
 }
 void emit_ret(struct compiler_t* compiler) {
-    X86_64* n = prev(compiler);
-    if (n->type == POP) {
-        uint8_t dst1 = x86_regs[n->dst.reg];
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | dst1 | (TSP<<5) | (30<<10));
-    } else if (n->type == LEAVE) {
-        cache_emit(compiler->cache, ASF|ADD_I | TSP | (29<<5));
-        cache_emit(compiler->cache, ASF|LDP_POST | (16<<12) | 29 | (TSP<<5) | (30<<10));
-    } else cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
+    cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 30 | (TSP<<5));
     cache_emit(compiler->cache, RET_R | (30 << 5));
 }
 void emit_jump(uint32_t* dst, uint32_t* target) {
@@ -521,7 +505,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case SAL: emit_shift(compiler, buf, LSL_R); break;
         case SAR: emit_shift(compiler, buf, ASR_R); break;
         case CPUID: // TODO?
-        case EBR: case NOP: case HLT: case LEAVE: break;
+        case EBR: case NOP: case HLT: break;
+        case LEAVE:
+            cache_emit(compiler->cache, ASF|ADD_I | TSP | (29<<5));
+            cache_emit(compiler->cache, MSF|LDR_POST | (8<<12) | 29 | (TSP<<5));
+            break;
         case JMP: emit_branch(compiler, buf, BR); break;
         case CALL: emit_branch(compiler, buf, BLR); break;
         case RET: emit_ret(compiler); break;
