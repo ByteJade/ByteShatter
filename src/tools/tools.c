@@ -1,5 +1,7 @@
 #include "tools.h"
+#include "logger.h"
 #include <sys/stat.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 size_t align_up(size_t address, size_t align) {
@@ -7,6 +9,20 @@ size_t align_up(size_t address, size_t align) {
 }
 size_t align_down(size_t address, size_t align) {
     return address & ~(align - 1);
+}
+
+void* alloc_shared(void* base, size_t size) {
+    void* map = mmap(
+        base, size,
+        PROT_GUEST,
+        MAP_ANON | MAP_SHARED,
+        -1, 0
+    ); logger_assert(map == MAP_FAILED);
+    return map;
+}
+void* realloc_shared(void* base, size_t prev_size, size_t new_size) {
+    munmap(base, prev_size);
+    return alloc_shared(NULL, new_size);
 }
 
 int get_symlink(const char *filepath, char *dst, size_t size) {

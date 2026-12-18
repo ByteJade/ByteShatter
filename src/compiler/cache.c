@@ -1,40 +1,41 @@
 #include "cache.h"
 #include "compiler.h"
+#include "../tools/tools.h"
 #include "../tools/logger.h"
-#include "../tools/vector.h"
 #include "../printers/printer_aarch64.h"
 #include <stdint.h>
 #include <sys/mman.h>
 
 Cache* cache_init(uint8_t** guest, uint8_t* base, size_t size) {
-    Cache* cache = (Cache*)malloc(sizeof(Cache));
-    logger_assert(cache == NULL);
+    // allocate shared memory ([guest], [cache header], [host])
+    void* g = alloc_shared(base, size+size);
+    Cache* cache = (Cache*)((uint8_t*)g + size);
+    uint32_t* h = (uint32_t*)((uint8_t*)cache + sizeof(Cache));
+    #ifdef __aarch64__
+    mprotect(c, size, PROT_HOST); // host - executable
+    #else
+    mprotect(g, size, PROT_HOST); // guest - executable
+    #endif
+    // setup cache
     cache->count = 0;
     cache->count_prev = 0;
     cache->capacity = size / sizeof(uint32_t);
-    cache->blocks = (Block*)vector_init(sizeof(Block), CAP_BIG);
+    cache->blocks_count = 0;
+    cache->blocks_capacity = PAGE_SIZE;
+    cache->blocks = alloc_shared(NULL, PAGE_SIZE);
+    cache->host = (uint32_t*)(h);
     pthread_mutex_init(&cache->mtx, NULL);
-    void* map = mmap(
-        base, size*2,
-        PROT_READ | PROT_WRITE | PROT_EXEC,
-        MAP_ANON | MAP_PRIVATE,
-        -1, 0
-    ); logger_assert(map == MAP_FAILED);
-    #ifdef __aarch64__
-    mprotect(map, size, PROT_READ | PROT_WRITE);
-    #endif
-    cache->host = (uint32_t*)((uint8_t*)map + size);
-    *guest = (uint8_t*)map;
-    logger_log("Setup cache: %li bytes at %p", size, map);
+    // return guest
+    *guest = (uint8_t*)g;
+    logger_log("Setup cache: %li bytes at %p", size, h);
     return cache;
 }
 void cache_fini(Cache* cache) {
     if (cache) {
         // TODO: save to file
-        munmap(cache->host - cache->capacity, cache->capacity*sizeof(uint32_t)*2);
-        vector_fini(cache->blocks);
         pthread_mutex_destroy(&cache->mtx);
-        free(cache);
+        munmap(cache->blocks, cache->blocks_capacity);
+        munmap(cache->host - cache->capacity, cache->capacity*sizeof(uint32_t)*2);
     }
 }
 
@@ -62,14 +63,22 @@ void cache_unlock(Cache* cache) {
 }
 
 uint32_t cache_search(Cache* cache, uint8_t* guest) {
-    int end = vector_size(cache->blocks);
+    // already exist - return
+    int end = cache->blocks_count;
     Block* block = NULL;
     for (int i = 0; i < end; i++) {
         block = cache->blocks + i;
         if (block->guest == guest)
             return i;
     }
-    uint32_t block_id = vector_push(vector_p(cache->blocks));
+    // check and reallocate shared memory
+    uint32_t block_id = cache->blocks_count++;
+    if (cache->blocks_count*sizeof(Block) >= cache->blocks_capacity) {
+        size_t prev_size = cache->blocks_capacity;
+        cache->blocks_capacity *= 2;
+        cache->blocks = realloc_shared(cache->blocks, prev_size, cache->blocks_capacity);
+    }
+    // setup block
     block = cache->blocks + block_id;
     block->guest = guest;
     block->host = NULL;
@@ -92,7 +101,7 @@ uint32_t* cache_get_host(Cache* cache) {
 }
 size_t cache_usage(Cache* cache) {
     return sizeof(Cache) + cache->count * sizeof(uint32_t) +
-           vector_size(cache->blocks) * sizeof(Block);
+           cache->blocks_count * sizeof(Block);
 }
 void cache_print(Cache* cache) {
     for (uint32_t i = cache->count_prev; i < cache->count; i++) {
