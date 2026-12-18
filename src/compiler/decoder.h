@@ -33,7 +33,7 @@ enum Types {
     LEAVE, NOP, CLTQ, CLTD,
 
     SYSCALL, EBR, HLT,
-    STOS, MOVS,
+    STOS, MOVS, CMPS, SCAS,
 
     MOVSS, MOVSD,
     MOVAPD, MOVD,
@@ -59,7 +59,7 @@ enum Types {
     SETS, SETNS, SETP, SETPO,
     SETL, SETGE, SETLE, SETG,
 
-    XADD, CPUID, PUNPCKLQDQ, CMPS
+    XADD, CPUID, PUNPCKLQDQ,
 };
 
 enum prefixes {

@@ -151,6 +151,16 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->src.type = REG;
             buf->src.reg = RAX;
             break;
+        case 0xAE:
+            buf->size = 8;
+            [[fallthrough]];
+        case 0xAF:
+            buf->type = SCAS;
+            buf->dst.type = REG|MEM;
+            buf->dst.reg = RDI;
+            buf->src.type = REG;
+            buf->src.reg = RAX;
+            break;
         case 0xB0 ... 0xB7:
             buf->size = 8;
             [[fallthrough]];
