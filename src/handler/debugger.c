@@ -3,6 +3,7 @@
 #include "../tools/logger.h"
 #include "../compiler/cache.h"
 #include "../elf/manager.h"
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -83,7 +84,7 @@ void debugger_step(aarch64_sigcontext* sc) {
                 run = 0;
                 break;
             case 'q':
-                _exit(EXIT_SUCCESS);
+                exit(EXIT_FAILURE);
                 break;
             case 'f':
                 sc_print_flags(sc);
