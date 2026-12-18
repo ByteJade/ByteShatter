@@ -103,7 +103,7 @@ void* _manager_get_sym(Library* lib, const char* symname) {
                 if (strcmp(sym_name, symname) == 0) {
                     logger_deb("Found %s in %s", symname, lib->name);
                     uint8_t* symbol = normalize_address(sym->st_value, elf->base);
-                    if (!lazy_binding && ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
+                    if (!manager_is_lazy_binding() && ELF64_ST_TYPE(sym->st_info) == STT_FUNC)
                         return _manager_guest_fastcache(elf, symbol);
                     return symbol;
                 }
@@ -159,6 +159,9 @@ void* _manager_try_dlopen(const char* filepath, FileType* type) {
 }
 void manager_lazy_binding(void) {
     lazy_binding = 1;
+}
+int manager_is_lazy_binding(void) {
+    return lazy_binding;
 }
 
 void manager_init(void) {
