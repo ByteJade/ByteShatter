@@ -64,7 +64,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             decode_r_rm_XMM(compiler, buf,1);
             break;
         case 0x40 ... 0x4F:
-            buf->type = CMOVO + byte%0xF;
+            buf->type = CMOVO + byte&0xF;
             decode_r_rm(compiler, buf);
             break;
         case 0x57:
