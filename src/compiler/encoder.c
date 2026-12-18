@@ -419,7 +419,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
         case STOS ... CMPS: { // TODO: SCAS
-            size_t prev = cache->count;
+            size_t prev;
+            if (buf->prefix == REPE) {
+                prev = cache->count;
+                cache_emit(cache, 0);
+            }
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];
             if (buf->type == STOS) {
@@ -435,11 +439,12 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 cache_emit(cache, ASF|ADD_I | src | (src<<5) | ((buf->size/8)<<10));
             }
             cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
-            if (buf->prefix == REPE || buf->prefix == REPN) {
-                cache_emit(cache, ASF|SUBS_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
-                uint32_t delta = (((prev - cache->count) & 0x7FFFF) << 5);
-                if (buf->prefix == REPE) cache_emit(cache, BNE | delta);
-                else cache_emit(cache, BEQ | delta);
+            if (buf->prefix == REPE) {
+                cache_emit(cache, ASF|SUB_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
+                size_t cur = cache->count;
+                cache_emit(cache, B | ((prev - cur) & 0x3FFFFFF));
+                cur = cache->count;
+                cache->host[prev] = CBZ | x86_regs[RCX] | ((cur - prev) << 5);
             }
         } break;
         case MOVD:

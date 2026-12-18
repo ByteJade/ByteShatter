@@ -105,6 +105,8 @@ extern const uint8_t x86_regs[];
 #define B 0x14000000
 #define BL 0x94000000
 
+#define CBZ 0xB4000000
+
 #define CSETB  0x1a9f27e0
 #define CSETAE 0x1a9f37e0
 #define CSETE  0x1a9f17e0
