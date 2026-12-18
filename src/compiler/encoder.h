@@ -107,18 +107,20 @@ extern const uint8_t x86_regs[];
 
 #define CBZ 0xB4000000
 
-#define CSETB  0x1a9f27e0
-#define CSETAE 0x1a9f37e0
-#define CSETE  0x1a9f17e0
-#define CSETNE 0x1a9f07e0 
-#define CSETBE 0x1a9f97e0
-#define CSETA  0x1a9f87e0
-#define CSETS  0x1a9f47e0
-#define CSETNS 0x1a9f57e0
-#define CSETL  0x1a9fa7e0
-#define CSETGE 0x1a9fb7e0
-#define CSETLE 0x1a9fc7e0
-#define CSETG  0x1a9fd7e0
+#define CSETB  0x1a9f27e0 // csinc w0, wzr, wzr, cs
+#define CSETAE 0x1a9f37e0 // csinc w0, wzr, wzr, cc
+#define CSETE  0x1a9f17e0 // csinc w0, wzr, wzr, ne
+#define CSETNE 0x1a9f07e0 // csinc w0, wzr, wzr, eq
+
+#define CSETBE 0x1a9f97e0 // csinc w0, wzr, wzr, ls
+#define CSETA  0x1a9f87e0 // csinc w0, wzr, wzr, hi
+#define CSETS  0x1a9f57e0 // csinc w0, wzr, wzr, pl
+#define CSETNS 0x1a9f47e0 // csinc w0, wzr, wzr, mi
+
+#define CSETL  0x1a9fa7e0 // csinc w0, wzr, wzr, ge
+#define CSETGE 0x1a9fb7e0 // csinc w0, wzr, wzr, lt
+#define CSETLE 0x1a9fc7e0 // csinc w0, wzr, wzr, gt
+#define CSETG  0x1a9fd7e0 // csinc w0, wzr, wzr, le
 
 #define CSELB 0x1A803000
 #define CSELAE 0x1A802000
