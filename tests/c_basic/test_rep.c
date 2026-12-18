@@ -16,13 +16,15 @@ void test_rep(char *array0, char *array1, size_t sz) {
 
     __builtin_memcpy(array0, array1, sz);
 
+    out(array0, sz);
+
     if (__builtin_memcmp(array0, array1, sz) == 0) {
         printf("cmp passed\n");
-    }
+    } else printf("cmp failed\n");
 
     if (__builtin_strlen(array0) == sz) {
         printf("len passed\n");
-    }
+    } else printf("len failed\n");
 }
 
 int main(int argc, char **argv) {
