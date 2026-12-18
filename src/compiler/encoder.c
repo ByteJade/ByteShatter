@@ -459,7 +459,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
             if (buf->prefix == REPE) {
                 cache_emit(cache, ASF|SUBS_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
                 size_t cur = cache->count;
-                cache_emit(cache, BNE | (cur-prev));
+                cache_emit(cache, BNE | ((cur-prev) & 0x3FFFFFF));
             }
         } break;
         case MOVD:
