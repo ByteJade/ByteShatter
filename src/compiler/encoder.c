@@ -440,11 +440,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
             if (buf->prefix == REPE) {
                 cache_emit(cache, ASF|SUB_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
-                size_t cur = cache->count;
                 if (buf->type == CMPS) {
                     cache_emit(cache, ASF|SUBS_R| XZR | (SC1R << 16) | (SC2R << 5));
                     cache_emit(cache, BNE | (2 << 5));
                 }
+                size_t cur = cache->count;
                 cache_emit(cache, B | ((prev - cur) & 0x3FFFFFF));
                 cur = cache->count;
                 cache->host[prev] = CBZ | x86_regs[RCX] | ((cur - prev) << 5);
