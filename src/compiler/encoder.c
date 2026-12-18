@@ -4,6 +4,7 @@
 #include "../tools/vector.h"
 #include "../tools/logger.h"
 #include "../printers/printer_x86_64.h"
+#include "decoder.h"
 #include <stdint.h>
 
 #define SC1R 10
@@ -433,33 +434,30 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PUNPCKLQDQ: {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
-        case CMPS: { // TODO: REPE, REPN
-            uint8_t dst = x86_regs[buf->dst.reg];
-            uint8_t src = x86_regs[buf->src.reg];
-            emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
-            emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
-            cache_emit(cache, ASF|SUB_R| XZR | (SC1R << 5) | (SC2R << 16));
-            cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
-            cache_emit(cache, ASF|ADD_I | src | (src<<5) | ((buf->size/8)<<10));
-        } break;
-        case MOVS: {
-            uint8_t dst = x86_regs[buf->dst.reg];
-            uint8_t src = x86_regs[buf->src.reg];
-            emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
-            emit_mem(compiler, ST_GRP|SC1R, &buf->dst, buf, 0);
-            cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
-            cache_emit(cache, ASF|ADD_I | src | (src<<5) | ((buf->size/8)<<10));
-        } break;
+        case CMPS:
+        case MOVS:
         case STOS: {
+            size_t prev = cache->count;
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];
-            size_t prev = cache->count;
-            emit_mem(compiler, ST_GRP|src, &buf->dst, buf, 0);
-            cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
-            if (buf->prefix == REPE) {
+            if (buf->type == STOS) {
+                emit_mem(compiler, ST_GRP|src, &buf->dst, buf, 0);
+            } else {
+                emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
+                if (buf->type == CMPS) {
+                    emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
+                    cache_emit(cache, ASF|SUB_R| XZR | (SC1R << 5) | (SC2R << 16));
+                } else {
+                    emit_mem(compiler, ST_GRP|SC1R, &buf->dst, buf, 0);
+                }
+                cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
+            }
+            cache_emit(cache, ASF|ADD_I | src | (src<<5) | ((buf->size/8)<<10));
+            if (buf->prefix == REPE || buf->prefix == REPN) {
                 cache_emit(cache, ASF|SUBS_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
-                int delta = prev - cache->count;
-                cache_emit(cache, BNE | ((delta & 0x7FFFF) << 5));
+                uint32_t delta = (((prev - cache->count) & 0x7FFFF) << 5);
+                if (buf->prefix == REPE) cache_emit(cache, BNE | delta);
+                else cache_emit(cache, BEQ | delta);
             }
         } break;
         case MOVD:
