@@ -153,6 +153,16 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = MOVSX;
             decode_r_rm(compiler, buf);
             break;
+        case 0xB0:
+            buf->size = 8;
+            [[fallthrough]];
+        case 0xB1:
+            buf->type = CMPXCHG;
+            decode_rm_r(compiler, buf);
+            break;
+        case 0xC0:
+            buf->size = 8;
+            [[fallthrough]];
         case 0xC1:
             buf->type = XADD;
             decode_rm_r(compiler, buf);
