@@ -35,7 +35,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             break;
         case 0x1F:
             buf->type = NOP;
-            fetch8(compiler);
+            decode_rm(compiler, &buf->dst, fetch8(compiler), buf->rex);
             break;
         case 0x28:
             buf->type = MOVAPD;
