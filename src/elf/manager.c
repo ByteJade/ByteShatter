@@ -20,11 +20,14 @@ static const char* my_prefixes[PREF_C] = {
     "../lib/my_",
     "my_",
 };
-#define NORET_C 3
+#define NORET_C 6
 static const char* noret[NORET_C] = {
     "exit",
     "abort",
     "_exit",
+    "_Unwind_Resume",
+    "__stack_chk_fail",
+    "__assert_fail",
 };
 
 typedef struct {
