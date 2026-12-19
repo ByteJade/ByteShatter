@@ -99,7 +99,7 @@ void _elf_reloc_rela(Elf* elf, Elf64_Rela* rela, int relasz) {
                 void* sym_addr = manager_dlsym_noself(elf, symname);
                 if (sym_addr) {
                     *patch = (Elf64_Addr)sym_addr;
-                } if (ELF64_ST_BIND(sym->st_info) == STB_WEAK) {
+                } else if (ELF64_ST_BIND(sym->st_info) == STB_WEAK) {
                     *patch = 0;
                 } else {
                     logger_err("Undefined GLOB symbol: %s", symname);
