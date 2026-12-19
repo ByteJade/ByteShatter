@@ -135,7 +135,7 @@ int is_legacy_prefix(uint8_t byte) {
     switch (byte) {
         case FS ... AS:
         case LOCK ... REPE:
-        case DS ... DS:
+        case CS: case DS:
             return 1;
     }
     return 0;
