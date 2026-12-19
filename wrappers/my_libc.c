@@ -210,8 +210,6 @@ WRAP_FUNC(sched_yield)
 WRAP_FUNC(secure_getenv)
 WRAP_FUNC(get_nprocs)
 WRAP_FUNC(getcwd)
-WRAP_FUNC(fesetround)
-WRAP_FUNC(fegetround)
 WRAP_FUNC(getentropy)
 
 WRAP_FUNC(iconv)
