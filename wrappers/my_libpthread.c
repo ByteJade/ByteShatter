@@ -15,6 +15,7 @@ WRAP_FUNC(pthread_key_create)
 WRAP_FUNC(pthread_key_delete)
 
 WRAP_FUNC(pthread_rwlock_rdlock)
+WRAP_FUNC(pthread_rwlock_wrlock)
 WRAP_FUNC(pthread_rwlock_unlock)
 
 WRAP_FUNC(pthread_cond_init)
