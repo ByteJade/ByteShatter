@@ -59,7 +59,7 @@ enum Types {
     SETS, SETNS, SETP, SETPO,
     SETL, SETGE, SETLE, SETG,
 
-    XADD, CPUID, PUNPCKLQDQ,
+    XADD, CMPXCHG, CPUID, PUNPCKLQDQ,
 };
 
 enum prefixes {

@@ -354,6 +354,17 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case POP: emit_pop(compiler, buf); break;
         case LEA: emit_address(compiler, x86_regs[buf->dst.reg], &buf->src, buf); break;
         case XADD: emit_math(compiler, buf, ADDS_R); break;
+        case CMPXCHG: {
+            emit_mem(compiler, LD_GRP|SC1R, &buf->dst, buf, 0);
+            cache_emit(cache, ASF|SUBS_R | XZR | (x86_regs[RAX] << 5) | (SC1R << 16));
+            size_t prev = cache->count;
+            cache_emit(cache, 0);
+            emit_mem(compiler, ST_GRP|x86_regs[buf->src.reg], &buf->dst, buf, 0);
+            cache_emit(cache, B | 2);
+            size_t cur = cache->count;
+            cache->host[prev] = BNE | ((cur - prev) << 5);
+            cache_emit(cache, ASF|ADD_I | x86_regs[RAX] | (SC1R << 5));
+        } break;
         case NOT: {
             uint32_t sf = (buf->size == 64) * ASF;
             uint8_t reg = x86_regs[buf->dst.reg];
@@ -419,29 +430,30 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
         case STOS ... CMPS: { // TODO: SCAS
-            size_t prev;
+            size_t prev = 0;
             if (buf->prefix == REPE) {
                 prev = cache->count;
                 cache_emit(cache, 0);
             }
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];
+            uint32_t offset = ((buf->size/8)<<10);
             if (buf->type == STOS) {
                 emit_mem(compiler, ST_GRP|src, &buf->dst, buf, 0);
             } else {
                 emit_mem(compiler, LD_GRP|SC1R, &buf->src, buf, 0);
                 if (buf->type == CMPS) {
                     emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
+                    cache_emit(cache, ASF|SUBS_R| XZR | (SC1R << 16) | (SC2R << 5));
                 } else {
                     emit_mem(compiler, ST_GRP|SC1R, &buf->dst, buf, 0);
                 }
-                cache_emit(cache, ASF|ADD_I | src | (src<<5) | ((buf->size/8)<<10));
+                cache_emit(cache, ASF|ADD_I | src | (src<<5) | offset);
             }
-            cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | ((buf->size/8)<<10));
+            cache_emit(cache, ASF|ADD_I | dst | (dst<<5) | offset);
             if (buf->prefix == REPE) {
                 cache_emit(cache, ASF|SUB_I | x86_regs[RCX] | (x86_regs[RCX] << 5) | (1 << 10));
                 if (buf->type == CMPS) {
-                    cache_emit(cache, ASF|SUBS_R| XZR | (SC1R << 16) | (SC2R << 5));
                     cache_emit(cache, BNE | (2 << 5));
                 }
                 size_t cur = cache->count;
