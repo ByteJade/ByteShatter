@@ -29,7 +29,7 @@ $(LIB_DIR):
 	mkdir -p $@
 
 $(LIB_DIR)/my_libc.so.6: wrappers/my_libc.c
-	$(CC) $(LIBFLAGS) $< -o $@
+	$(CC) $(LIBFLAGS) $< -o $@ -lpthread
 
 $(LIB_DIR)/my_libm.so.6: wrappers/my_libm.c
 	$(CC) $(LIBFLAGS) $< -o $@ -lm
