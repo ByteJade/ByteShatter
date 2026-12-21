@@ -95,7 +95,7 @@ uint16_t emit_rip(compiler_t* compiler, operand_t* op, uint8_t dst) {
     int64_t target = full & ~0xFFF;
     int64_t current = (uint64_t)(cache_get_host(compiler->cache)) & ~0xFFF;
     int64_t delta = (target - current) >> 12;
-    if (delta < -4294967296LL || delta > 4294967296LL) {
+    if (delta < -0x100000LL || delta > 0xFFFFFLL) {
         logger_err("Too large rip distance");
     }
     cache_emit(compiler->cache, ADRP | ((delta & 0x3) << 29) | (((delta >> 2) & 0x7FFFF) << 5) | dst);
