@@ -128,6 +128,7 @@ void emit_address(compiler_t* compiler, uint8_t dst, operand_t* op, X86_64* buf)
 }
 void emit_mem(compiler_t* compiler, uint32_t grp, operand_t* op, X86_64* buf, int fast) {
     switch (buf->size) {
+        case 128: grp |= 0x30800000; break;
         case 64: grp |= D_GRP; break;
         case 32: grp |= W_GRP; break;
         case 16: grp |= H_GRP; break;
@@ -478,11 +479,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
             else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
         } break;
         case MOVUPS: {
-            buf->size = 8; // stub
+            buf->size = 128; // stub
             if (buf->dst.type & MEM)
-                emit_mem(compiler, (1<<24)|STN_GRP|buf->src.reg, &buf->dst, buf, 0);
+                emit_mem(compiler, STN_GRP|buf->src.reg, &buf->dst, buf, 0);
             else if (buf->src.type & MEM)
-                emit_mem(compiler, (1<<24)|STN_GRP|buf->dst.reg, &buf->src, buf, 0);
+                emit_mem(compiler, LDN_GRP|buf->dst.reg, &buf->src, buf, 0);
             else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
         } break;
         case MOVAPD: {
