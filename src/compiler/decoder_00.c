@@ -62,10 +62,12 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->reverse = 1;
             buf->type = ADD + ((modrm >> 3) & 7);
             decode_rm(compiler, &buf->dst, modrm, buf->rex);
-            buf->src.type = IMM;
-            if (byte != 0x81) {
+            if (byte == 0x81) {
+                fetch_imm(compiler, buf);
+            } else {
+                buf->src.type = IMM;
                 buf->src.imm = fetch8_imm(compiler);
-            } else buf->src.imm = fetch32_imm(compiler);
+            }
         } break;
         case 0x84:
             buf->size = 8;
