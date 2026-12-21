@@ -468,18 +468,14 @@ void encode(compiler_t* compiler, X86_64* buf) {
             else cache_emit(cache, FMOVR_N | (buf->dst.reg) | (x86_regs[buf->src.reg] << 5));
             break;
         case MOVSD: 
+        case MOVUPS:
+            buf->size = 128;
+            goto movss;
         case MOVQ:
             buf->size = 64;
             [[fallthrough]];
         case MOVSS:{
-            if (buf->dst.type & MEM)
-                emit_mem(compiler, STN_GRP|buf->src.reg, &buf->dst, buf, 0);
-            else if (buf->src.type & MEM)
-                emit_mem(compiler, LDN_GRP|buf->dst.reg, &buf->src, buf, 0);
-            else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
-        } break;
-        case MOVUPS: {
-            buf->size = 128; // stub
+            movss:
             if (buf->dst.type & MEM)
                 emit_mem(compiler, STN_GRP|buf->src.reg, &buf->dst, buf, 0);
             else if (buf->src.type & MEM)
