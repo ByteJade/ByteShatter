@@ -31,6 +31,8 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             break;
         case 0x11:
             buf->type = MOVSS;
+            if (buf->prefix != REPN && buf->prefix != REPE)
+                buf->type = MOVUPS;
             decode_rm_r_XMM(compiler, buf,1);
             break;
         case 0x1F:

@@ -477,6 +477,14 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 emit_mem(compiler, LDN_GRP|buf->dst.reg, &buf->src, buf, 0);
             else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
         } break;
+        case MOVUPS: {
+            buf->size = 8; // stub
+            if (buf->dst.type & MEM)
+                emit_mem(compiler, (1<<24)|STN_GRP|buf->src.reg, &buf->dst, buf, 0);
+            else if (buf->src.type & MEM)
+                emit_mem(compiler, (1<<24)|STN_GRP|buf->dst.reg, &buf->src, buf, 0);
+            else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
+        } break;
         case MOVAPD: {
             buf->size = 128;
             uint8_t src = buf->src.reg;

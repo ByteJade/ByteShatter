@@ -35,7 +35,7 @@ extern const uint8_t x86_regs[];
 #define SBC_R 0x5A000000
 #define ANDS_R 0x6A000000
 #define SBCS_R 0x7A000000
-#define SMUL_R 0x9b000000
+#define SMUL_R 0x9B000000
 #define MSUB_R 0x1B008000
 #define SDIV_R 0x1AC00C00
 
@@ -120,16 +120,16 @@ extern const uint8_t x86_regs[];
 #define CSETLE 0x1a9fc7e0 // csinc w0, wzr, wzr, gt
 #define CSETG  0x1a9fd7e0 // csinc w0, wzr, wzr, le
 
-#define CSELB 0x1A803000
-#define CSELAE 0x1A802000
-#define CSELE 0x1A800000
-#define CSELNE 0x1A801000
-#define CSELBE 0x1A809000
-#define CSELA 0x1A808000
-#define CSELS 0x1A804000
-#define CSELNS 0x1A805000
-#define CSELL 0x1A80B000
-#define CSELGE 0x1A80A000
+#define CSELB 0x1A803000 // csel w0, w0, w0, cc
+#define CSELAE 0x1A802000 // csel w0, w0, w0, cs
+#define CSELE 0x1A800000 // csel w0, w0, w0, eq
+#define CSELNE 0x1A801000 // csel w0, w0, w0, ne
+#define CSELBE 0x1A809000 // csel w0, w0, w0, ls
+#define CSELA 0x1A808000 // csel w0, w0, w0, hi
+#define CSELS 0x1A804000 // csel w0, w0, w0, mi
+#define CSELNS 0x1A805000 // csel w0, w0, w0, pl
+#define CSELL 0x1A80B000 // csel w0, w0, w0, lt
+#define CSELGE 0x1A80A000 // csel w0, w0, w0, ge
 
 #define NSF 0x00400000
 
