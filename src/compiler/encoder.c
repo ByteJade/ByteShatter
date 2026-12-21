@@ -466,11 +466,12 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case MOVD:
             if (buf->src.type&XMM) cache_emit(cache, FMOV_N | (x86_regs[buf->dst.reg]) | (buf->src.reg << 5));
             else cache_emit(cache, FMOVR_N | (buf->dst.reg) | (x86_regs[buf->src.reg] << 5));
-            break;
-        case MOVSD: 
+            break; 
+        case MOVAPD: 
         case MOVUPS:
             buf->size = 128;
             goto movss;
+        case MOVSD:
         case MOVQ:
             buf->size = 64;
             [[fallthrough]];
@@ -481,18 +482,6 @@ void encode(compiler_t* compiler, X86_64* buf) {
             else if (buf->src.type & MEM)
                 emit_mem(compiler, LDN_GRP|buf->dst.reg, &buf->src, buf, 0);
             else cache_emit(cache, MOV_N | (buf->dst.reg) | (buf->src.reg << 5) | (buf->src.reg << 16));
-        } break;
-        case MOVAPD: {
-            buf->size = 128;
-            uint8_t src = buf->src.reg;
-            if (buf->src.type & MEM) logger_err("TODO: movapd r, m");
-            if (buf->dst.type & MEM) {
-                //emit_mem(compiler, ST1_N|src, &buf->dst, buf, 0);
-                emit_address(compiler, SC1R, &buf->dst, buf);
-                cache_emit(cache, ST1_N | (src) | (SC1R << 5));
-            }else {
-                cache_emit(cache, MOV_N | (buf->dst.reg) | (src << 5) | (src << 16));
-            }
         } break;
         case IDIV: {
             uint8_t src = SC2R;
