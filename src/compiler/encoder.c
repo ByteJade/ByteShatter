@@ -445,7 +445,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 buf->size = 128;
             }
             emit_neon(compiler, buf, PADD_N);
-        }
+        } break;
         case STOS ... CMPS: { // TODO: SCAS
             size_t prev = 0;
             if (buf->prefix == REPE) {
