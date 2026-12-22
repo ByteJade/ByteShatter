@@ -36,6 +36,7 @@ extern const uint8_t x86_regs[];
 #define ANDS_R 0x6A000000
 #define SBCS_R 0x7A000000
 #define SMUL_R 0x1B000000
+#define UMULH_R 0x9BC07C00
 #define MSUB_R 0x1B008000
 #define SDIV_R 0x1AC00C00
 

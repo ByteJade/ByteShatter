@@ -534,7 +534,22 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, sf|SDIV_R | (src<<16) | (SC1R<<5) | (dst));
             cache_emit(cache, sf|MSUB_R | (src<<16) | (SC1R<<10) | (dst << 5) | 2);
         } break;
-        case MUL:
+        case MUL: {
+            uint8_t src = SC2R;
+            uint8_t dst = x86_regs[buf->dst.reg];
+            if (buf->src.type&MEM) {
+                emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
+            } else src = x86_regs[buf->src.reg];
+            if (buf->size == 64) {
+                cache_emit(cache, UMULH_R | (src<<16) | (x86_regs[RAX] << 5) | SC1R);
+                cache_emit(cache, ASF|SMUL_R | (src<<16) | (XZR << 10)  | (x86_regs[RAX]<<5) | x86_regs[RAX]);
+                cache_emit(cache, 0xAA0003E0 | (SC1R << 16) | x86_regs[RDX]);
+            } else {
+                // TODO: zero-extended
+                cache_emit(cache, ASF|SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
+                cache_emit(cache, 0x9360FC00 | 2 | (8 << 5));
+            }
+        } break;
         case IMUL: {
             uint8_t src = SC2R;
             uint8_t dst = x86_regs[buf->dst.reg];
