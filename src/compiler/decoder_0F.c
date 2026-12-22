@@ -104,7 +104,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             decode_r_rm_XMM(compiler, buf,0);
             break;
         case 0x71:
-            buf->size = 64;
+            buf->size = 128;
             uint8_t modrm = fetch8(compiler);
             buf->dst.type = REG|XMM;
             buf->dst.reg = modrm&7;
@@ -120,7 +120,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             break;
         case 0x76:
             buf->type = PCMPEQD;
-            buf->size = 64;
+            buf->size = 128;
             decode_r_rm_XMM(compiler, buf,0);
             break;
         case 0x7E: {
@@ -198,9 +198,16 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = XADD;
             decode_rm_r(compiler, buf);
             break;
+        case 0xC6:
+            buf->type = SHUFPS;
+            buf->size = 128;
+            decode_r_rm_XMM(compiler, buf, 1);
+            buf->dst.type |= IMM;
+            buf->dst.imm = fetch8_imm(compiler);
+            break;
         case 0xD4:
             buf->type = PADDQ;
-            buf->size = 64;
+            buf->size = 128;
             decode_r_rm_XMM(compiler, buf, 1);
             break;
         default: error:

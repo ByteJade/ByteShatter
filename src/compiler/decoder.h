@@ -61,6 +61,7 @@ enum Types {
 
     XADD, CMPXCHG, CPUID, PUNPCKLQDQ,
     PCMPEQD, MOVUPS, PSRLW, PADDQ,
+    SHUFPS,
 };
 
 enum prefixes {

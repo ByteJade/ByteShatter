@@ -153,6 +153,8 @@ extern const uint8_t x86_regs[];
 #define SCVTF_N 0x1E220000
 #define ST1_N 0x4C007000
 #define ZIP1_N 0x4EC03800
+#define UZP1_N 0x4E801800
+#define UZP2_N 0x4E805800
 
 #define CMEQ_N 0x6EA08C00
 #define USHR_N 0x6F100400

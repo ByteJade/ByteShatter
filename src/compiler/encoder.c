@@ -11,6 +11,7 @@
 #define SC2R 11
 #define SC3R 12
 #define XZR 31
+#define SCN 16
 
 const uint8_t x86_regs[] = {
     8, 3, 2, 19,
@@ -216,18 +217,18 @@ void emit_neon(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     uint8_t src = buf->src.reg;
     if (buf->type%2) buf->size = 64;
     if (buf->dst.type & MEM) {
-        emit_mem(compiler, LDN_GRP|16, &buf->dst, buf, 0);
-        dst = 16;
+        emit_mem(compiler, LDN_GRP|SCN, &buf->dst, buf, 0);
+        dst = SCN;
     } else if (buf->src.type & MEM) {
-        emit_mem(compiler, LDN_GRP|16, &buf->src, buf, 0);
-        src = 16;
+        emit_mem(compiler, LDN_GRP|SCN, &buf->src, buf, 0);
+        src = SCN;
     }
     if (buf->type >= UCOMISS)
         cache_emit(compiler->cache, opcode | (dst<<5) | (src<<16));
     else if (buf->type >= CVTSS2SD)
         cache_emit(compiler->cache, opcode | (dst) | (src<<5));
     else cache_emit(compiler->cache, opcode | (dst) | (dst<<5) | (src<<16));
-    if (buf->dst.type & MEM) emit_mem(compiler, STN_GRP|16, &buf->dst, buf, 1);
+    if (buf->dst.type & MEM) emit_mem(compiler, STN_GRP|SCN, &buf->dst, buf, 1);
 }
 void emit_patch(compiler_t* compiler, X86_64* buf) {
     size_t patch_p = vector_push(vector_p(compiler->patches));
@@ -431,9 +432,6 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
         case PCMPEQD: {
-            if (buf->prefix == 0x66) {
-                buf->size = 128;
-            }
             emit_neon(compiler, buf, CMEQ_N);
         } break;
         case PSRLW: {
@@ -441,10 +439,17 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, USHR_N | (imm << 16) | (buf->dst.reg << 5) | buf->dst.reg);
         } break;
         case PADDQ: {
-            if (buf->prefix == 0x66) {
-                buf->size = 128;
-            }
             emit_neon(compiler, buf, PADD_N);
+        } break;
+        case SHUFPS: {
+            if (buf->dst.imm == 0x88) {
+                emit_neon(compiler, buf, UZP1_N);
+            } else if (buf->dst.imm == 0xDD) {
+                emit_neon(compiler, buf, UZP1_N);
+            } else {
+                logger_err("TODO: SHUFPS imm");
+                logger_fatal();
+            }
         } break;
         case STOS ... CMPS: { // TODO: SCAS
             size_t prev = 0;
