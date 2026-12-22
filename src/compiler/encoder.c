@@ -176,7 +176,7 @@ void emit_math(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     } else if (buf->src.type) {
         emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
         src = SC2R;
-    }
+    } else src = 0;
     if (buf->dst.type&MEM) {
         emit_mem(compiler, LD_GRP|SC2R, &buf->dst, buf, 0);
         dst = SC2R;
