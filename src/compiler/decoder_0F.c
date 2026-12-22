@@ -95,6 +95,14 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = DIVSS;
             decode_r_rm_XMM(compiler, buf,1);
             break;
+        case 0x61:
+            buf->type = PUNPCKLWD;
+            decode_r_rm_XMM(compiler, buf,1);
+            break;
+        case 0x69:
+            buf->type = PUNPCKHWD;
+            decode_r_rm_XMM(compiler, buf,1);
+            break;
         case 0x6C:
             buf->type = PUNPCKLQDQ;
             decode_r_rm_XMM(compiler, buf,1);
@@ -102,6 +110,10 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0x6E:
             buf->type = MOVD;
             decode_r_rm_XMM(compiler, buf,0);
+            break;
+        case 0x6F:
+            buf->type = MOVQ;
+            decode_r_rm_XMM(compiler, buf,1);
             break;
         case 0x71:
             buf->size = 128;
@@ -138,10 +150,6 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
                 buf->src.reg = (modrm>>3)&7;
             }
         } break;
-        case 0x6F:
-            buf->type = MOVQ;
-            decode_r_rm_XMM(compiler, buf,1);
-            break;
         case 0xD6:
         case 0x7F:
             buf->type = MOVQ;

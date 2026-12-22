@@ -431,6 +431,12 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PUNPCKLQDQ: {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
+        case PUNPCKLWD: {
+            cache_emit(cache, ZIP1H_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
+        } break;
+        case PUNPCKHWD: {
+            cache_emit(cache, ZIP2H_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
+        } break;
         case PCMPEQD: {
             emit_neon(compiler, buf, CMEQ_N);
         } break;
