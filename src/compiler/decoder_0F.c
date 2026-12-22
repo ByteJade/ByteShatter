@@ -103,11 +103,19 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             decode_r_rm_XMM(compiler, buf,0);
             break;
         case 0x7E: {
-            buf->type = MOVD;
-            uint8_t modrm = fetch8(compiler);
-            decode_rm(compiler, &buf->dst, modrm, buf->rex);
-            buf->src.type = REG|XMM;
-            buf->src.reg = (modrm>>3)&7;
+            if (buf->prefix == 0xF3) {
+                buf->type = MOVQ;
+                uint8_t modrm = fetch8(compiler);
+                decode_rm(compiler, &buf->src, modrm, buf->rex);
+                buf->dst.type = REG|XMM;
+                buf->dst.reg = (modrm>>3)&7;
+            } else {
+                buf->type = MOVD;
+                uint8_t modrm = fetch8(compiler);
+                decode_rm(compiler, &buf->dst, modrm, buf->rex);
+                buf->src.type = REG|XMM;
+                buf->src.reg = (modrm>>3)&7;
+            }
         } break;
         case 0x6F:
             buf->type = MOVQ;
