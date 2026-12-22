@@ -38,7 +38,7 @@ size_t tls_request_segment(size_t filesize, size_t memsize, size_t align, FILE* 
     return id;
 }
 size_t tls_get_segment_offset(size_t id) {
-    return dtv.modules[id];
+    return dtv.modules[id] - align_up(tls_size, TLC_ALIGN);;
 }
 
 void* tls_init_unique(int* inited) {
@@ -69,11 +69,11 @@ void tls_fini_unique(void) {
 
 void* unique__tls_get_addr(tls_index *ti) {
     void* ret = NULL;
-    if (ti->ti_module > dtv.generation) {
-        logger_err("__tls_get_addr bad id");
+    if (ti->ti_module >= dtv.generation) {
+        logger_err("__tls_get_addr bad id: %lu", ti->ti_module);
     } else {
-        //char *module_base = (char *)dtv.modules[ti->ti_module];
-        ret = (char*)unique_tls - ti->ti_offset;
+        char* module_base = (char*)unique_tls + tls_get_segment_offset(ti->ti_module);
+        ret = module_base + ti->ti_offset;
     }
     WRAPPED_RET(ret);
     return ret;
