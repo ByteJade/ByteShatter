@@ -99,6 +99,10 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = PUNPCKLWD;
             decode_r_rm_XMM(compiler, buf,1);
             break;
+        case 0x67:
+            buf->type = PACKUSWB;
+            decode_r_rm_XMM(compiler, buf,1);
+            break;
         case 0x69:
             buf->type = PUNPCKHWD;
             decode_r_rm_XMM(compiler, buf,1);

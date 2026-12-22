@@ -440,6 +440,14 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PCMPEQD: {
             emit_neon(compiler, buf, CMEQ_N);
         } break;
+        case PACKUSWB: {
+            if (buf->src.type&MEM) {
+                logger_err("TODO: PACKUSWB m");
+                logger_fatal();
+            }
+            cache_emit(cache, SQXTUN_N | buf->dst.reg | (buf->dst.reg << 5));
+            cache_emit(cache, SQXTUN2_N | buf->dst.reg | (buf->src.reg << 5));
+        } break;
         case PSRLW: {
             uint32_t imm = 32 - buf->src.imm;
             cache_emit(cache, USHR_N | (imm << 16) | (buf->dst.reg << 5) | buf->dst.reg);

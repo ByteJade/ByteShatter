@@ -50,7 +50,8 @@ const char* instr_types[] = {
 
     "xadd", "cmpxchg", "cpuid", "punpcklqdq",
     "pcmpeqd", "movups", "psrlw", "paddq",
-    "shufps", "punpcklwd", "punpckhwd", "pand"
+    "shufps", "punpcklwd", "punpckhwd", "pand",
+    "packuswb",
 };
 const char* regs64[] = {
     "rax", "rcx", "rdx", "rbx",
@@ -129,10 +130,10 @@ void print_op(X86_64* buf, operand_t* op) {
             else if (op->imm < 0) printf("- %lx ",(~op->imm) + 1);
         }
         printf("] ");
-    } else if (op->type == (REG|XMM)) {
-        printf("xmm%i ", op->reg);
     } else {
-        if (op->type & REG) {
+        if (op->type & XMM) {
+            printf("xmm%i ", op->reg);
+        } else if (op->type & REG) {
             if (buf->size == 64) 
                 printf("%s ", regs64[op->reg]);
             else if (buf->size == 32) 

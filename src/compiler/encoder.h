@@ -162,6 +162,8 @@ extern const uint8_t x86_regs[];
 #define USHR_N 0x6F100400
 #define PADD_N 0x4EE08400
 #define PAND_N 0x4E201C00
+#define SQXTUN_N 0x2E212800
+#define SQXTUN2_N 0x6E212800
 
 struct compiler_t;
 
