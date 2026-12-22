@@ -50,7 +50,7 @@ const char* instr_types[] = {
 
     "xadd", "cmpxchg", "cpuid", "punpcklqdq",
     "pcmpeqd", "movups", "psrlw", "paddq",
-    "shufps", "punpcklwd", "punpckhwd", "pand",
+    "shufps", "punpcklwd", "pand", "punpckhwd",
     "packuswb",
 };
 const char* regs64[] = {
