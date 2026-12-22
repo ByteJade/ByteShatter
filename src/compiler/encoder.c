@@ -534,6 +534,14 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, sf|SDIV_R | (src<<16) | (SC1R<<5) | (dst));
             cache_emit(cache, sf|MSUB_R | (src<<16) | (SC1R<<10) | (dst << 5) | 2);
         } break;
+        case MUL: {
+            uint8_t src = SC2R;
+            uint8_t dst = x86_regs[buf->dst.reg];
+            if (buf->src.type&MEM) {
+                emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
+            } else src = x86_regs[buf->src.reg];
+            cache_emit(cache, (ASF*(buf->size==64))|SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
+        } break;
         case IMUL: {
             uint8_t src = SC2R;
             uint8_t dst = x86_regs[buf->dst.reg];
@@ -541,11 +549,11 @@ void encode(compiler_t* compiler, X86_64* buf) {
                 emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
             } else src = x86_regs[buf->src.reg];
             if (buf->dst.type == REG) {
-                cache_emit(cache, SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
+                cache_emit(cache, ASF|SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
                 cache_emit(cache, 0x9360FC00 | 2 | (8 << 5));
             } else {
                 emit_imm(cache, buf->dst.imm, SC1R);
-                cache_emit(cache, SMUL_R | (SC1R<<16) | (XZR << 10) | (src<<5) | dst);
+                cache_emit(cache, ASF|SMUL_R | (SC1R<<16) | (XZR << 10) | (src<<5) | dst);
             }
         } break;
         case TEST: emit_math(compiler, buf, ANDS_R); break;
