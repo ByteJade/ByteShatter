@@ -430,6 +430,14 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PUNPCKLQDQ: {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
+        case PCMPEQD: {
+            uint32_t base = CMEQ_N;
+            if (buf->prefix == 0x66) {
+                buf->size = 128;
+                base |= RSF_N;
+            }
+            emit_neon(compiler, buf, base);
+        } break;
         case STOS ... CMPS: { // TODO: SCAS
             size_t prev = 0;
             if (buf->prefix == REPE) {

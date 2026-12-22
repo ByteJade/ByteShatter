@@ -154,6 +154,9 @@ extern const uint8_t x86_regs[];
 #define ST1_N 0x4C007000
 #define ZIP1_N 0x4EC03800
 
+#define RSF_N 0x40000000
+#define CMEQ_N 0x2EA08C00
+
 struct compiler_t;
 
 void emit_entry(struct compiler_t* compiler);

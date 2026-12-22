@@ -102,6 +102,11 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->type = MOVD;
             decode_r_rm_XMM(compiler, buf,0);
             break;
+        case 0x76:
+            buf->type = PCMPEQD;
+            buf->size = 64;
+            decode_r_rm_XMM(compiler, buf,0);
+            break;
         case 0x7E: {
             if (buf->prefix == 0xF3) {
                 buf->type = MOVQ;
