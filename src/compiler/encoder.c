@@ -431,16 +431,21 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, ZIP1_N | buf->dst.reg | (buf->dst.reg << 5) | (buf->src.reg << 16));
         } break;
         case PCMPEQD: {
-            uint32_t base = CMEQ_N;
             if (buf->prefix == 0x66) {
                 buf->size = 128;
             }
-            emit_neon(compiler, buf, base);
+            emit_neon(compiler, buf, CMEQ_N);
         } break;
         case PSRLW: {
             uint32_t imm = 32 - buf->src.imm;
             cache_emit(cache, USHR_N | (imm << 16) | (buf->dst.reg << 5) | buf->dst.reg);
         } break;
+        case PADDQ: {
+            if (buf->prefix == 0x66) {
+                buf->size = 128;
+            }
+            emit_neon(compiler, buf, PADD_N);
+        }
         case STOS ... CMPS: { // TODO: SCAS
             size_t prev = 0;
             if (buf->prefix == REPE) {
