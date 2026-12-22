@@ -73,7 +73,7 @@ void* unique__tls_get_addr(tls_index *ti) {
         logger_err("__tls_get_addr bad id");
     } else {
         //char *module_base = (char *)dtv.modules[ti->ti_module];
-        ret = unique_tls + ti->ti_offset;
+        ret = (char*)unique_tls - ti->ti_offset;
     }
     WRAPPED_RET(ret);
     return ret;
