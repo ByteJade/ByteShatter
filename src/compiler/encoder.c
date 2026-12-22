@@ -173,7 +173,7 @@ void emit_math(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
         } else src = XZR;
     } else if (buf->src.type == REG) {
         src = x86_regs[buf->src.reg];
-    } else {
+    } else if (buf->src.type) {
         emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
         src = SC2R;
     }
@@ -188,7 +188,7 @@ void emit_math(compiler_t* compiler, X86_64* buf, uint32_t opcode) {
     if (buf->type == CMP || buf->type == TEST) {
         cache_emit(cache, opcode | XZR | (dst<<5) | (src<<16));
     } else if (buf->type == NEG) {
-        cache_emit(cache, opcode | (dst) | (XZR<<5) | (src<<16));
+        cache_emit(cache, opcode | (dst) | (XZR<<5) | (dst<<16));
     } else if (buf->type == XCHG) {
         cache_emit(cache, opcode | (SC3R) | (dst<<5));
         cache_emit(cache, opcode | (dst) | (src<<5));
