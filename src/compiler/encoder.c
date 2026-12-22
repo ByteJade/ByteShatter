@@ -459,9 +459,10 @@ void encode(compiler_t* compiler, X86_64* buf) {
             emit_neon(compiler, buf, PAND_N);
         } break;
         case SHUFPS: {
-            if (buf->dst.imm == 0x88) {
+            uint8_t imm = buf->dst.imm;
+            if (imm == 0x88) {
                 emit_neon(compiler, buf, UZP1_N);
-            } else if (buf->dst.imm == 0xDD) {
+            } else if (imm == 0xDD) {
                 emit_neon(compiler, buf, UZP1_N);
             } else {
                 logger_err("TODO: SHUFPS imm");
