@@ -167,6 +167,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             break;
         case 0x90 ... 0x9F:
             buf->size = 8;
+            buf->reverse = 1;
             buf->type = SETO + (byte&0xF);
             decode_rm(compiler, &buf->dst, fetch8(compiler), buf->rex);
             break;
