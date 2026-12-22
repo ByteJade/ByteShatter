@@ -234,6 +234,7 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             uint8_t code = (modrm >> 3) & 7;
             buf->type = TEST + code;
             if (code <= 3) {
+                buf->reverse = 1;
                 decode_rm(compiler, &buf->dst, modrm, buf->rex);
                 if (code <= 1) fetch_imm(compiler, buf);
                 else buf->src.type = NONE;
