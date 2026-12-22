@@ -2,6 +2,7 @@
 #include "../tools/tools.h"
 #include "../tools/logger.h"
 #include "../tools/vector.h"
+#include "../../wrappers/wrapper.h"
 #include <pthread.h>
 
 static char* tls = NULL;
@@ -66,11 +67,14 @@ void tls_fini_unique(void) {
     }
 }
 
-void *unique__tls_get_addr(tls_index *ti) {
+void* unique__tls_get_addr(tls_index *ti) {
+    void* ret = NULL;
     if (ti->ti_module > dtv.generation) {
         logger_err("__tls_get_addr bad id");
-        return NULL;
+    } else {
+        char *module_base = (char *)dtv.modules[ti->ti_module];
+        ret = module_base + ti->ti_offset;
     }
-    char *module_base = (char *)dtv.modules[ti->ti_module];
-    return module_base + ti->ti_offset;
+    WRAPPED_RET(ret);
+    return ret;
 }

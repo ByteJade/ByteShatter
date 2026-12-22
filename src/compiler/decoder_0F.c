@@ -120,6 +120,7 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             decode_r_rm_XMM(compiler, buf,1);
             break;
         case 0x71:
+        case 0x72:
             buf->size = 128;
             uint8_t modrm = fetch8(compiler);
             buf->dst.type = REG|XMM;

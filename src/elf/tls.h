@@ -34,6 +34,6 @@ size_t tls_get_segment_offset(size_t id);
 void* tls_init_unique(int* inited);
 void tls_fini_unique(void);
 
-void *unique__tls_get_addr(tls_index *ti);
+void* unique__tls_get_addr(tls_index *ti);
 
 #endif
