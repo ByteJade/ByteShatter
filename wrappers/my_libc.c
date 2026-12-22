@@ -72,7 +72,7 @@ WRAP_FUNC(utimensat)
 WRAP_FUNC(fchmod)
 WRAP_FUNC(poll)
 WRAP_BIG_FUNC(openat) // maybe incorrect
-WRAP_VOID_FUNC(rewind)
+WRAP_FUNC(rewind)
 
 // locale
 WRAP_FUNC(__ctype_get_mb_cur_max)
@@ -171,7 +171,7 @@ WRAP_FUNC(memchr)
 WRAP_FUNC(malloc)
 WRAP_FUNC(calloc)
 WRAP_FUNC(realloc)
-WRAP_VOID_FUNC(free)
+WRAP_FUNC(free)
 
 // time
 WRAP_FUNC(time)
@@ -191,10 +191,10 @@ WRAP_FUNC(getrusage)
 WRAP_FUNC(sysconf)
 
 // CXA
-WRAP_VOID_FUNC(__cxa_atexit)
-WRAP_VOID_FUNC(__cxa_finalize)
-WRAP_VOID_FUNC(__stack_chk_fail)
-WRAP_VOID_FUNC(__assert_fail)
+WRAP_FUNC(__cxa_atexit)
+WRAP_FUNC(__cxa_finalize)
+WRAP_FUNC(__stack_chk_fail)
+WRAP_FUNC(__assert_fail)
 
 WRAP_FUNC(wait)
 WRAP_FUNC(fork)
