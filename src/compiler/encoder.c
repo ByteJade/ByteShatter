@@ -434,9 +434,12 @@ void encode(compiler_t* compiler, X86_64* buf) {
             uint32_t base = CMEQ_N;
             if (buf->prefix == 0x66) {
                 buf->size = 128;
-                base |= RSF_N;
             }
             emit_neon(compiler, buf, base);
+        } break;
+        case PSRLW: {
+            uint32_t imm = 32 - buf->src.imm;
+            cache_emit(cache, USHR_N | (imm << 16) | (buf->dst.reg << 5) | buf->dst.reg);
         } break;
         case STOS ... CMPS: { // TODO: SCAS
             size_t prev = 0;

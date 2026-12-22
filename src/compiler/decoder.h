@@ -60,7 +60,7 @@ enum Types {
     SETL, SETGE, SETLE, SETG,
 
     XADD, CMPXCHG, CPUID, PUNPCKLQDQ,
-    PCMPEQD, MOVUPS,
+    PCMPEQD, MOVUPS, PSRLW
 };
 
 enum prefixes {

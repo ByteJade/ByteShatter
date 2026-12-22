@@ -1,6 +1,7 @@
 #include "decoder.h"
 #include "compiler.h"
 #include "../tools/logger.h"
+#include <stdint.h>
 
 void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
     switch (byte) {
@@ -101,6 +102,21 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
         case 0x6E:
             buf->type = MOVD;
             decode_r_rm_XMM(compiler, buf,0);
+            break;
+        case 0x71:
+            buf->size = 64;
+            uint8_t modrm = fetch8(compiler);
+            buf->dst.type = REG|XMM;
+            buf->dst.reg = modrm&7;
+            buf->src.type = IMM;
+            buf->src.imm = fetch8_imm(compiler);
+            uint8_t type = (modrm >> 3)&7;
+            if (type == 2) {
+                buf->type = PSRLW;
+            } else {
+                logger_err("TODO: simd shifts %i", type);
+                logger_fatal();
+            }
             break;
         case 0x76:
             buf->type = PCMPEQD;
