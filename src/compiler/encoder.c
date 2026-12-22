@@ -49,6 +49,7 @@ uint32_t csel_group[] = {
     CSELS, CSELNS,
     UNK, UNK,
     CSELL, CSELGE,
+    CSELLE, CSELG,
 };
 uint32_t jcc_group[] = {
     UNK, UNK,
@@ -406,7 +407,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
             uint32_t opcode = cset_group[buf->type - SETB];
             cache_emit(cache, opcode | x86_regs[buf->dst.reg]);
         } break;
-        case CMOVB ... CMOVGE: {
+        case CMOVB ... CMOVG: {
             uint32_t opcode = csel_group[buf->type - CMOVB];
             uint8_t dst = x86_regs[buf->dst.reg];
             uint8_t src = x86_regs[buf->src.reg];

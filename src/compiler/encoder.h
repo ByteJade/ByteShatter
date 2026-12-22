@@ -130,6 +130,8 @@ extern const uint8_t x86_regs[];
 #define CSELNS 0x1A805000 // csel w0, w0, w0, pl
 #define CSELL 0x1A80B000 // csel w0, w0, w0, lt
 #define CSELGE 0x1A80A000 // csel w0, w0, w0, ge
+#define CSELLE 0x1A80D000 // csel w0, w0, w0, l3
+#define CSELG 0x1A80C000 // csel w0, w0, w0, gе
 
 #define NSF 0x00400000
 
