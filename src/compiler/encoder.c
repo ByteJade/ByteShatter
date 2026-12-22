@@ -447,6 +447,9 @@ void encode(compiler_t* compiler, X86_64* buf) {
         case PADDQ: {
             emit_neon(compiler, buf, PADD_N);
         } break;
+        case PAND: {
+            emit_neon(compiler, buf, PAND_N);
+        } break;
         case SHUFPS: {
             if (buf->dst.imm == 0x88) {
                 emit_neon(compiler, buf, UZP1_N);

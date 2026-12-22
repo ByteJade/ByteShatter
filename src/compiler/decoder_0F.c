@@ -218,6 +218,11 @@ void decode_0F(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->size = 128;
             decode_r_rm_XMM(compiler, buf, 1);
             break;
+        case 0xDB:
+            buf->type = PAND;
+            buf->size = 128;
+            decode_r_rm_XMM(compiler, buf, 1);
+            break;
         default: error:
             logger_err("Unknown instruction: 0x0F 0x%X", byte);
             logger_fatal();
