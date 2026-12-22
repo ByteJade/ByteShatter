@@ -534,14 +534,7 @@ void encode(compiler_t* compiler, X86_64* buf) {
             cache_emit(cache, sf|SDIV_R | (src<<16) | (SC1R<<5) | (dst));
             cache_emit(cache, sf|MSUB_R | (src<<16) | (SC1R<<10) | (dst << 5) | 2);
         } break;
-        case MUL: {
-            uint8_t src = SC2R;
-            uint8_t dst = x86_regs[buf->dst.reg];
-            if (buf->src.type&MEM) {
-                emit_mem(compiler, LD_GRP|SC2R, &buf->src, buf, 0);
-            } else src = x86_regs[buf->src.reg];
-            cache_emit(cache, (ASF*(buf->size==64))|SMUL_R | (src<<16) | (XZR << 10)  | (dst<<5) | dst);
-        } break;
+        case MUL:
         case IMUL: {
             uint8_t src = SC2R;
             uint8_t dst = x86_regs[buf->dst.reg];
