@@ -2,6 +2,7 @@
 #define WRAPPED_RET(ret) \
     __asm__ __volatile__ ( \
         "mov x8, %0\n" \
+        "mov x28, sp\n" \
         : : "r"(ret) \
         : "memory" \
     )
@@ -11,7 +12,7 @@
             "stp x30, x29, [sp, #-16]!\n" \
             "bl " #func "\n" \
             "ldp x30, x29, [sp], #16\n" \
-            "ldp x28, sp\n" \
+            "mov x28, sp\n" \
             "mov x8, x0\n" \
         ); \
     }
@@ -22,7 +23,7 @@
             "ldp x6, x7, [sp]\n" \
             "bl " #func "\n" \
             "ldp x30, x29, [sp], #16\n" \
-            "ldp x28, sp\n" \
+            "mov x28, sp\n" \
             "mov x8, x0\n" \
         ); \
     }
@@ -35,7 +36,7 @@
             "bl " #func "\n" \
             "stp x25, x26, [sp, #-16]!\n" \
             "mov x30, x24\n" \
-            "ldp x28, sp\n" \
+            "mov x28, sp\n" \
             "mov x8, x0\n" \
         ); \
     }
