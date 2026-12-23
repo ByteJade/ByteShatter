@@ -269,9 +269,12 @@ void emit_mov(compiler_t* compiler, X86_64* buf, int sx) {
         if (buf->src.type == IMM) {
             emit_imm(compiler->cache, buf->src.imm, dst);
         } else if (buf->src.type == REG) {
-            if (sx)
+            if (sx) {
+                if (buf->size > 32) {
+                    buf->size = 32;
+                }
                 cache_emit(compiler->cache, SBFM | dst | (x86_regs[buf->src.reg]<<5) | ((buf->size-1) << 10));
-            else cache_emit(compiler->cache, ASF|ADD_I | dst | (x86_regs[buf->src.reg]<<5));
+            } else cache_emit(compiler->cache, ASF|ADD_I | dst | (x86_regs[buf->src.reg]<<5));
         } else {
             if (sx && buf->size > 32) {
                 buf->size = 32;
