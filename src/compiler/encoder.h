@@ -77,11 +77,11 @@ extern const uint8_t x86_regs[];
 
 #define ST_GRP 0x08000000
 #define LD_GRP 0x08400000
+#define LDS_GRP 0x08800000
 #define STN_GRP 0x0C000000
 #define LDN_GRP 0x0C400000
 #define D_GRP 0xF0000000
 #define W_GRP 0xB0000000
-#define SX_GRP 0x00800000
 #define H_GRP 0x70000000
 #define B_GRP 0x30000000
 #define U_GRP 0x01000000

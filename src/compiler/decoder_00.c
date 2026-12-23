@@ -24,6 +24,7 @@ void decode_00(compiler_t* compiler, X86_64* buf, uint8_t byte) {
             buf->dst.reg = byte&7;
             break;
         case 0x63:
+            buf->size = 32;
             buf->type = MOVSX;
             decode_r_rm(compiler, buf);
             break;

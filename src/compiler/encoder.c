@@ -276,10 +276,9 @@ void emit_mov(compiler_t* compiler, X86_64* buf, int sx) {
                 cache_emit(compiler->cache, SBFM | dst | (x86_regs[buf->src.reg]<<5) | ((buf->size-1) << 10));
             } else cache_emit(compiler->cache, ASF|ADD_I | dst | (x86_regs[buf->src.reg]<<5));
         } else {
-            if (sx && buf->size > 32) {
-                buf->size = 32;
-                emit_mem(compiler, 0x08000000|SX_GRP | dst, &buf->src, buf, 0);
-            } else emit_mem(compiler, LD_GRP|(SX_GRP*sx)|dst, &buf->src, buf, 0);
+            if (sx) {
+                emit_mem(compiler, LDS_GRP | dst, &buf->src, buf, 0);
+            } else emit_mem(compiler, LD_GRP|dst, &buf->src, buf, 0);
         }
     } else {
         uint8_t src;
